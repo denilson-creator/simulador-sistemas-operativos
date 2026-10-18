@@ -1,0 +1,2316 @@
+
+/*
+    SIMULADOR DE SISTEMAS OPERATIVOS
+    Archivo: concurrencia.css
+
+    Diseño de la simulación Productor-Consumidor.
+    Complementa los estilos de styles.css.
+*/
+
+
+/* ==========================================
+   1. CONFIGURACIÓN GENERAL
+   ========================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+#simulacion-concurrencia {
+    margin-top: 24px;
+}
+
+#error-concurrencia {
+    margin-top: 15px;
+    padding: 12px 15px;
+
+    background: #fee2e2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+
+/* ==========================================
+   2. INDICADORES DE LA SIMULACIÓN
+   ========================================== */
+
+#simulacion-concurrencia .metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+    margin: 20px 0;
+}
+
+#simulacion-concurrencia .metricas > div {
+    padding: 18px 12px;
+
+    text-align: center;
+
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+}
+
+#simulacion-concurrencia .metricas small {
+    display: block;
+
+    margin-bottom: 9px;
+
+    font-size: 12px;
+    color: #58718b;
+}
+
+#simulacion-concurrencia .metricas strong {
+    display: block;
+
+    font-size: 26px;
+    color: #245b91;
+}
+
+
+/* ==========================================
+   3. BARRA DE PROGRESO
+   ========================================== */
+
+#simulacion-concurrencia .barra {
+    width: 100%;
+    height: 14px;
+
+    margin: 20px 0;
+
+    overflow: hidden;
+
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+#barra-concurrencia {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #38a169
+    );
+
+    border-radius: 20px;
+
+    transition: width 0.3s ease;
+}
+
+
+/* ==========================================
+   4. ESCENARIO PRINCIPAL
+   ========================================== */
+
+.escenario-concurrencia {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    margin: 25px 0;
+    padding: 25px 18px;
+
+    background: #f7faff;
+
+    border: 1px solid #d6e4f3;
+    border-radius: 14px;
+}
+
+
+/* ==========================================
+   5. PRODUCTOR Y CONSUMIDOR
+   ========================================== */
+
+.actor {
+    flex: 1;
+    min-width: 125px;
+
+    padding: 22px 12px;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border: 2px solid #dce6f0;
+    border-radius: 12px;
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+}
+
+.actor-productor {
+    border-color: #86d5a6;
+    background: #f1fcf5;
+}
+
+.actor-consumidor {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.actor-icono {
+    font-size: 45px;
+
+    margin-bottom: 10px;
+}
+
+.actor h3 {
+    margin: 10px 0;
+
+    font-size: 17px;
+    color: #23476b;
+}
+
+.actor span {
+    display: inline-block;
+
+    padding: 6px 13px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #52677f;
+    background: #e7edf5;
+
+    border-radius: 20px;
+}
+
+/* Estado activo del actor */
+
+.actor span.activo {
+    color: #166534;
+    background: #bbf7d0;
+}
+
+/* Flechas de movimiento */
+
+.flecha-concurrencia {
+    flex-shrink: 0;
+
+    font-size: 30px;
+    font-weight: bold;
+
+    color: #3b82c4;
+}
+
+
+/* ==========================================
+   6. BÚFER COMPARTIDO
+   ========================================== */
+
+.buffer-contenedor {
+    flex: 2;
+    min-width: 200px;
+
+    text-align: center;
+}
+
+.buffer-contenedor h3 {
+    margin-bottom: 15px;
+
+    color: #23476b;
+}
+
+.buffer-visual {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.buffer-celda {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 55px;
+    height: 55px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    color: #71869d;
+    background: #edf2f7;
+
+    border: 2px dashed #b6c9dc;
+    border-radius: 10px;
+
+    transition:
+        background-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Celda con un elemento */
+
+.buffer-celda.ocupada {
+    color: #ffffff;
+
+    background: #38a169;
+    border: 2px solid #278251;
+}
+
+/* Destaca un elemento recién producido */
+
+.buffer-celda.reciente {
+    transform: scale(1.08);
+
+    box-shadow: 0 0 0 3px #bbf7d0;
+}
+
+#buffer-texto {
+    margin-top: 12px;
+
+    font-size: 13px;
+    color: #52677f;
+}
+
+
+/* ==========================================
+   7. SEMÁFOROS
+   ========================================== */
+
+.semaforos {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 15px;
+
+    margin: 18px 0 25px;
+}
+
+.semaforo {
+    padding: 20px 15px;
+
+    text-align: center;
+
+    background: #f1f6fc;
+
+    border: 1px solid #d9e5f1;
+    border-radius: 10px;
+}
+
+.semaforo small {
+    display: block;
+
+    margin-bottom: 10px;
+
+    font-size: 13px;
+    color: #60758a;
+}
+
+.semaforo strong {
+    display: block;
+
+    font-size: 30px;
+    color: #245b91;
+}
+
+
+/* ==========================================
+   8. MENSAJE DEL EVENTO ACTUAL
+   ========================================== */
+
+.mensaje-evento {
+    margin: 22px 0;
+    padding: 18px;
+
+    background: #eef5ff;
+
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+}
+
+.mensaje-evento h3 {
+    margin: 0 0 10px;
+
+    color: #1e4f83;
+}
+
+.mensaje-evento p {
+    margin: 0;
+
+    font-size: 14px;
+    line-height: 1.6;
+    color: #334e68;
+}
+
+
+/* ==========================================
+   9. REGISTRO DE EVENTOS
+   ========================================== */
+
+.registro-concurrencia {
+    max-height: 340px;
+
+    overflow: auto;
+
+    margin-top: 15px;
+
+    border: 1px solid #d6e4f0;
+    border-radius: 8px;
+}
+
+.registro-concurrencia table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.registro-concurrencia th,
+.registro-concurrencia td {
+    padding: 11px 13px;
+
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.registro-concurrencia th {
+    position: sticky;
+    top: 0;
+
+    background: #eaf2fb;
+    color: #25496d;
+}
+
+.registro-concurrencia tr:hover td {
+    background: #f3f8fd;
+}
+
+
+/* ==========================================
+   10. PANTALLAS PEQUEÑAS
+   ========================================== */
+
+@media (max-width: 850px) {
+
+    .escenario-concurrencia {
+        flex-direction: column;
+    }
+
+    .actor,
+    .buffer-contenedor {
+        width: 100%;
+    }
+
+    .flecha-concurrencia {
+        transform: rotate(90deg);
+    }
+
+    #simulacion-concurrencia .metricas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+
+    #simulacion-concurrencia .metricas {
+        grid-template-columns: 1fr;
+    }
+
+    .semaforos {
+        grid-template-columns: 1fr;
+    }
+
+    .buffer-celda {
+        width: 45px;
+        height: 45px;
+
+        font-size: 11px;
+    }
+}
+
+/* ==========================================
+   11. ANIMACIÓN DE ELEMENTOS EN MOVIMIENTO
+   ========================================== */
+
+/* Caja que se desplaza entre los componentes */
+.elemento-volador {
+    position: fixed;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    background: #2563eb;
+    color: white;
+
+    border: 2px solid #1d4ed8;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+
+    /* Impide que interfiera con los botones */
+    pointer-events: none;
+}
+
+/* Movimiento visual del productor */
+.actor-productor.produciendo {
+    border-color: #16a34a;
+    background: #dcfce7;
+    box-shadow: 0 0 15px rgba(22, 163, 74, 0.2);
+}
+
+/* Movimiento visual del consumidor */
+.actor-consumidor.consumien⁠do {
+    border-color: #2563eb;
+    background: #dbeafe;
+    box-shadow: 0 0 15px rgba(37, 99, 235, 0.2);
+}
+
+/* Estado visual de bloqueo */
+.actor.bloqueado {
+    border-color: #ef4444;
+    background: #fee2e2;
+}
+
+.actor span.bloqueado {
+    color: #991b1b;
+    background: #fecaca;
+}
+
+/* Transición de los actores */
+.actor {
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* ===================================================
+   FILÓSOFOS COMENSALES
+   Diseño de la mesa circular y estados
+   =================================================== */
+
+
+/* ---------------------------------------------------
+   1. ESCENARIO PRINCIPAL
+   --------------------------------------------------- */
+
+.escenario-filosofos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px 10px;
+    margin: 20px 0;
+
+    background: #f7faff;
+
+    border: 1px solid #d6e4f3;
+    border-radius: 14px;
+
+    overflow: auto;
+}
+
+
+/* ---------------------------------------------------
+   2. MESA CIRCULAR
+   --------------------------------------------------- */
+
+.mesa-filosofos {
+    position: relative;
+
+    width: min(100%, 540px);
+    aspect-ratio: 1 / 1;
+
+    margin: auto;
+}
+
+/* Superficie circular de la mesa */
+
+.mesa-filosofos::before {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 57%;
+    height: 57%;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        #f5e3c9 0%,
+        #e3bd8e 75%,
+        #c99861 100%
+    );
+
+    border: 7px solid #a87543;
+
+    box-shadow: 0 8px 24px rgba(93, 60, 26, 0.18);
+
+    box-sizing: border-box;
+}
+
+/* Texto central */
+
+.mesa-filosofos::after {
+    content: "MESA COMPARTIDA";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    color: #81552d;
+    font-weight: bold;
+    font-size: 14px;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+
+/* ---------------------------------------------------
+   3. REPRESENTACIÓN DE CADA FILÓSOFO
+   --------------------------------------------------- */
+
+.filosofo {
+    position: absolute;
+    z-index: 3;
+
+    width: 105px;
+    min-height: 68px;
+
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+    padding: 8px;
+
+    background: #dbeafe;
+    color: #1e40af;
+
+    border: 2px solid #2563eb;
+    border-radius: 12px;
+
+    text-align: center;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+
+    box-sizing: border-box;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.filosofo-nombre {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.filosofo-estado {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* ---------------------------------------------------
+   4. POSICIONES DE LOS CINCO FILÓSOFOS
+   --------------------------------------------------- */
+
+/* Filósofo 0: parte superior */
+.filosofo-0 {
+    top: 9%;
+    left: 50%;
+}
+
+/* Filósofo 1: parte derecha superior */
+.filosofo-1 {
+    top: 37%;
+    left: 90%;
+}
+
+/* Filósofo 2: parte derecha inferior */
+.filosofo-2 {
+    top: 85%;
+    left: 75%;
+}
+
+/* Filósofo 3: parte izquierda inferior */
+.filosofo-3 {
+    top: 85%;
+    left: 25%;
+}
+
+/* Filósofo 4: parte izquierda superior */
+.filosofo-4 {
+    top: 37%;
+    left: 10%;
+}
+
+
+
+/* ---------------------------------------------------
+   5. COLORES SEGÚN EL ESTADO DEL FILÓSOFO
+   --------------------------------------------------- */
+
+/* PENSANDO - Azul intenso */
+.filosofo[data-estado="Pensando"] {
+    background: #1d4ed8;
+    border: 3px solid #1e3a8a;
+    color: white;
+}
+
+/* HAMBRIENTO - Amarillo */
+.filosofo[data-estado="Hambriento"] {
+    background: #facc15;
+    border: 3px solid #a16207;
+    color: #422006;
+}
+
+/* ESPERANDO - Naranja */
+.filosofo[data-estado="Esperando"] {
+    background: #f97316;
+    border: 3px solid #c2410c;
+    color: white;
+}
+
+/* COMIENDO - Verde */
+.filosofo[data-estado="Comiendo"] {
+    background: #15803d;
+    border: 3px solid #14532d;
+    color: white;
+
+    box-shadow: 0 0 18px rgba(21, 128, 61, 0.45);
+}
+
+/* BLOQUEADO - Rojo */
+.filosofo[data-estado="Bloqueado"] {
+    background: #dc2626;
+    border: 3px solid #991b1b;
+    color: white;
+
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+}
+
+/* TERMINADO - Gris oscuro */
+.filosofo[data-estado="Terminado"] {
+    background: #475569;
+    border: 3px solid #1e293b;
+    color: white;
+}
+
+
+
+/* ---------------------------------------------------
+   6. REPRESENTACIÓN DE LOS TENEDORES
+   --------------------------------------------------- */
+
+.tenedor {
+    position: absolute;
+    z-index: 2;
+
+    width: 35px;
+    height: 35px;
+
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    border-radius: 10px;
+    border: 2px solid #94a3b8;
+
+    color: #475569;
+    background: #e2e8f0;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Tenedor disponible */
+.tenedor[data-ocupado="false"] {
+    background: #cbd5e1;
+    border: 3px solid #64748b;
+    color: #0f172a;
+}
+
+/* Tenedor ocupado */
+.tenedor[data-ocupado="true"] {
+    background: #f59e0b;
+    border: 3px solid #92400e;
+    color: #451a03;
+
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
+
+/* ---------------------------------------------------
+   7. POSICIÓN DE LOS CINCO TENEDORES
+   --------------------------------------------------- */
+
+.tenedor-0 {
+    top: 27%;
+    left: 68%;
+}
+
+.tenedor-1 {
+    top: 61%;
+    left: 79%;
+}
+
+.tenedor-2 {
+    top: 79%;
+    left: 50%;
+}
+
+.tenedor-3 {
+    top: 61%;
+    left: 21%;
+}
+
+.tenedor-4 {
+    top: 27%;
+    left: 32%;
+}
+
+
+/* ---------------------------------------------------
+   8. LEYENDA DE ESTADOS
+   --------------------------------------------------- */
+
+.leyenda-filosofos {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin: 15px 0 25px;
+}
+
+.leyenda-filosofos span {
+    padding: 7px 12px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-radius: 20px;
+
+    background: #eef2f7;
+    color: #475569;
+}
+
+
+.leyenda-filosofos span:nth-child(1) {
+    background: #1d4ed8;
+    color: white;
+}
+
+.leyenda-filosofos span:nth-child(2) {
+    background: #facc15;
+    color: #422006;
+}
+
+.leyenda-filosofos span:nth-child(3) {
+    background: #f97316;
+    color: white;
+}
+
+.leyenda-filosofos span:nth-child(4) {
+    background: #15803d;
+    color: white;
+}
+
+.leyenda-filosofos span:nth-child(5) {
+    background: #dc2626;
+    color: white;
+}
+
+.leyenda-filosofos span:nth-child(6) {
+    background: #475569;
+    color: white;
+}
+
+
+
+/* ---------------------------------------------------
+   9. BARRA DE AVANCE
+   --------------------------------------------------- */
+
+#barra-filosofos {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #16a34a
+    );
+
+    border-radius: 20px;
+
+    transition: width 0.3s ease;
+}
+
+
+/* ---------------------------------------------------
+   10. AVISO DE INTERBLOQUEO
+   --------------------------------------------------- */
+
+.alerta-deadlock {
+    margin: 20px 0;
+    padding: 16px 20px;
+
+    background: #fee2e2;
+    color: #991b1b;
+
+    border-left: 5px solid #dc2626;
+    border-radius: 8px;
+}
+
+.alerta-deadlock h3 {
+    margin: 0 0 8px;
+    color: #991b1b;
+}
+
+.alerta-deadlock p {
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------
+   11. MENSAJES DE ERROR
+   --------------------------------------------------- */
+
+#error-filosofos:not([hidden]) {
+    display: block;
+
+    padding: 12px 15px;
+    margin-top: 15px;
+
+    background: #fee2e2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+
+/* ---------------------------------------------------
+   12. AJUSTES PARA PANTALLAS PEQUEÑAS
+   --------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .escenario-filosofos {
+        padding: 15px 5px;
+    }
+
+    .filosofo {
+        width: 72px;
+        min-height: 54px;
+        padding: 5px;
+    }
+
+    .filosofo-nombre {
+        font-size: 12px;
+    }
+
+    .filosofo-estado {
+        font-size: 9px;
+    }
+
+    .tenedor {
+        width: 27px;
+        height: 27px;
+        font-size: 11px;
+    }
+
+    .mesa-filosofos::after {
+        font-size: 10px;
+    }
+}
+
+/* Respeta las secciones ocultas del HTML */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   INDICADORES DE FILÓSOFOS COMENSALES
+   ========================================== */
+
+#simulacion-filosofos .metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+#simulacion-filosofos .metricas > div {
+    padding: 18px 12px;
+    text-align: center;
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+}
+
+#simulacion-filosofos .metricas small {
+    display: block;
+    margin-bottom: 9px;
+    color: #58718b;
+}
+
+#simulacion-filosofos .metricas strong {
+    display: block;
+    font-size: 26px;
+    color: #245b91;
+}
+
+#simulacion-filosofos .barra {
+    width: 100%;
+    height: 14px;
+    margin: 20px 0;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+@media (max-width: 700px) {
+    #simulacion-filosofos .metricas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ==================================================
+   LECTORES - ESCRITORES
+   ================================================== */
+/* 1. ESCENARIO PRINCIPAL */
+
+.escenario-lectores {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+
+    margin: 25px 0;
+    padding: 25px;
+
+    background: #f7faff;
+    border: 1px solid #d6e4f3;
+    border-radius: 14px;
+}
+
+
+/* 2. GRUPOS DE LECTORES Y ESCRITORES */
+
+.grupo-acceso {
+    min-width: 0;
+    padding: 18px;
+
+    background: #ffffff;
+    border: 1px solid #d6e4f3;
+    border-radius: 12px;
+}
+
+.grupo-acceso h3 {
+    margin: 0 0 15px;
+    text-align: center;
+    color: #23476b;
+}
+
+#lectores-visual,
+#escritores-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* 3. REPRESENTACIÓN DE LOS PROCESOS */
+
+.proceso-acceso {
+    padding: 12px 10px;
+    border-radius: 9px;
+
+    color: white;
+    text-align: center;
+
+    border: 2px solid transparent;
+
+    transition:
+        background-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.proceso-acceso strong {
+    display: block;
+    font-size: 15px;
+}
+
+.proceso-acceso span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+
+
+/* ==========================================
+   4. COLORES DE LOS ESTADOS
+   ========================================== */
+
+/* PENDIENTE - Cian oscuro */
+.proceso-acceso[data-estado="pendiente"] {
+    background: #0e7490;
+    border-color: #164e63;
+    color: #ffffff;
+}
+
+/* LEYENDO - Azul intenso */
+.proceso-acceso[data-estado="leyendo"] {
+    background: #1d4ed8;
+    border-color: #1e3a8a;
+    color: #ffffff;
+
+    box-shadow: 0 0 12px rgba(29, 78, 216, 0.25);
+}
+
+/* ESCRIBIENDO - Morado intenso */
+.proceso-acceso[data-estado="escribiendo"] {
+    background: #7e22ce;
+    border-color: #581c87;
+    color: #ffffff;
+
+    box-shadow: 0 0 12px rgba(126, 34, 206, 0.3);
+}
+
+/* ESPERANDO - Naranja intenso */
+.proceso-acceso[data-estado="esperando"] {
+    background: #ea580c;
+    border-color: #9a3412;
+    color: #ffffff;
+}
+
+/* FINALIZADO - Verde oscuro */
+.proceso-acceso[data-estado="finalizado"] {
+    background: #166534;
+    border-color: #14532d;
+    color: #ffffff;
+}
+
+/* RESALTAR EL PROCESO DEL EVENTO ACTUAL */
+.proceso-acceso.actual {
+    outline: 3px solid #0f172a;
+    outline-offset: 3px;
+    transform: scale(1.02);
+}
+
+
+
+/* 5. BASE DE DATOS COMPARTIDA */
+
+.base-compartida {
+    min-width: 0;
+    padding: 25px 15px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    text-align: center;
+
+    background: #edf2f7;
+    border: 3px solid #64748b;
+    border-radius: 14px;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.base-icono {
+    font-size: 55px;
+}
+
+.base-compartida h3 {
+    margin: 0;
+    color: #23476b;
+}
+
+.base-compartida p {
+    margin: 0;
+    color: #334155;
+}
+
+#version-visual {
+    font-size: 24px;
+    color: #1d4ed8;
+}
+
+#estado-base {
+    padding: 8px 12px;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    color: #334155;
+    background: #cbd5e1;
+}
+
+
+/* ==========================================
+   6. ESTADOS DE LA BASE DE DATOS
+   ========================================== */
+
+/* BASE DISPONIBLE */
+.base-compartida[data-estado="libre"] {
+    background: #f1f5f9;
+    border-color: #64748b;
+}
+
+.base-compartida[data-estado="libre"] #estado-base {
+    background: #475569;
+    color: white;
+}
+
+/* LECTURA COMPARTIDA */
+.base-compartida[data-estado="lectura"] {
+    background: #bfdbfe;
+    border-color: #1d4ed8;
+
+    box-shadow: 0 0 18px rgba(29, 78, 216, 0.2);
+}
+
+.base-compartida[data-estado="lectura"] #estado-base {
+    background: #1d4ed8;
+    color: white;
+}
+
+/* ESCRITURA EXCLUSIVA */
+.base-compartida[data-estado="escritura"] {
+    background: #e9d5ff;
+    border-color: #7e22ce;
+
+    box-shadow: 0 0 18px rgba(126, 34, 206, 0.25);
+}
+
+.base-compartida[data-estado="escritura"] #estado-base {
+    background: #7e22ce;
+    color: white;
+}
+
+/* 7. COLAS DE ESPERA */
+
+.colas-acceso {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.colas-acceso > div {
+    padding: 18px;
+
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+}
+
+.colas-acceso h4 {
+    margin: 0 0 12px;
+    color: #23476b;
+}
+
+#cola-lectores,
+#cola-escritores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    min-height: 32px;
+    align-items: center;
+}
+
+.cola-elemento {
+    padding: 7px 12px;
+
+    background: #ea580c;
+    color: white;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    border-radius: 7px;
+}
+
+
+/* 8. INDICADORES Y BARRA DE PROGRESO */
+
+#simulacion-lectores .metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+#simulacion-lectores .metricas > div {
+    padding: 18px 12px;
+    text-align: center;
+
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+}
+
+#simulacion-lectores .metricas small {
+    display: block;
+    margin-bottom: 9px;
+    color: #58718b;
+}
+
+#simulacion-lectores .metricas strong {
+    display: block;
+    font-size: 26px;
+    color: #245b91;
+}
+
+#simulacion-lectores .barra {
+    width: 100%;
+    height: 14px;
+    margin: 20px 0;
+
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+#barra-lectores {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #7e22ce
+    );
+
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+
+/* 9. MENSAJES DE ERROR */
+
+#error-lectores:not([hidden]) {
+    display: block;
+
+    padding: 12px 15px;
+    margin-top: 15px;
+
+    background: #fee2e2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+
+/* 10. DISEÑO ADAPTABLE */
+
+@media (max-width: 850px) {
+
+    .escenario-lectores {
+        grid-template-columns: 1fr;
+    }
+
+    .colas-acceso {
+        grid-template-columns: 1fr;
+    }
+
+    #simulacion-lectores .metricas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+
+    #simulacion-lectores .metricas {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==================================================
+   BARBERO DORMILÓN
+   ================================================== */
+
+
+/* --------------------------------------------------
+   1. ESCENARIO PRINCIPAL
+   -------------------------------------------------- */
+
+.escenario-barbero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+
+    margin: 25px 0;
+    padding: 25px;
+
+    background: #f7faff;
+    border: 1px solid #d6e4f3;
+    border-radius: 14px;
+}
+
+
+/* --------------------------------------------------
+   2. ZONA DEL BARBERO Y SILLÓN DE CORTE
+   -------------------------------------------------- */
+
+.zona-barbero,
+.zona-corte {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 190px;
+    padding: 20px;
+
+    background: #ffffff;
+    border: 2px solid #d6e4f3;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.zona-barbero h3,
+.zona-corte h3 {
+    margin: 0;
+    color: #23476b;
+}
+
+.icono-barbero,
+.icono-sillon {
+    font-size: 48px;
+}
+
+
+/* --------------------------------------------------
+   3. ESTADOS DEL BARBERO
+   -------------------------------------------------- */
+
+/* Dormido: gris oscuro */
+
+.zona-barbero[data-estado="Dormido"] {
+    background: #374151;
+    border-color: #111827;
+}
+
+/* Disponible: verde azulado */
+
+.zona-barbero[data-estado="Disponible"] {
+    background: #0f766e;
+    border-color: #115e59;
+}
+
+/* Atendiendo: azul claro intenso */
+
+.zona-barbero[data-estado="Atendiendo"] {
+    background: #3b82f6;
+    border-color: #1d4ed8;
+
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.3);
+}
+
+/* Texto blanco en todos los estados del barbero */
+
+.zona-barbero h3,
+.zona-barbero strong {
+    color: #ffffff;
+}
+
+#estado-barbero {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* --------------------------------------------------
+   4. SILLÓN DE CORTE
+   -------------------------------------------------- */
+
+.sillon-barbero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    max-width: 220px;
+    padding: 20px;
+
+    border: 3px solid #64748b;
+    border-radius: 12px;
+
+    background: #e2e8f0;
+    color: #334155;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Sillón libre */
+
+.sillon-barbero[data-ocupado="false"] {
+    background: #e2e8f0;
+    border-color: #64748b;
+    color: #334155;
+}
+
+/* Sillón ocupado: azul claro */
+
+.sillon-barbero[data-ocupado="true"] {
+    background: #3b82f6;
+    border-color: #1d4ed8;
+    color: #ffffff;
+
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+}
+
+
+/* --------------------------------------------------
+   5. SALA DE ESPERA
+   -------------------------------------------------- */
+
+.sala-espera {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(100px, 1fr)
+    );
+    gap: 14px;
+
+    margin: 20px 0;
+    padding: 20px;
+
+    background: #f7faff;
+    border: 1px solid #d6e4f3;
+    border-radius: 12px;
+}
+
+/* Diseño individual de cada silla */
+
+.silla-espera {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 105px;
+    padding: 12px;
+
+    text-align: center;
+
+    background: #e2e8f0;
+    color: #334155;
+
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Silla disponible */
+
+.silla-espera[data-ocupada="false"] {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+    color: #334155;
+}
+
+/* Silla ocupada: naranja */
+
+.silla-espera[data-ocupada="true"] {
+    background: #ea580c;
+    border-color: #9a3412;
+    color: #ffffff;
+}
+
+.silla-espera .icono-silla {
+    font-size: 30px;
+}
+
+
+/* --------------------------------------------------
+   6. TARJETAS DE LOS CLIENTES
+   -------------------------------------------------- */
+
+.lista-clientes-barbero {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(120px, 1fr)
+    );
+    gap: 12px;
+
+    margin: 20px 0;
+}
+
+.cliente-barbero {
+    padding: 14px 10px;
+
+    border: 3px solid transparent;
+    border-radius: 10px;
+
+    text-align: center;
+    color: #ffffff;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.cliente-barbero strong,
+.cliente-barbero span {
+    display: block;
+}
+
+.cliente-barbero strong {
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+.cliente-barbero span {
+    font-size: 12px;
+}
+
+
+/* --------------------------------------------------
+   7. COLORES DE LOS CLIENTES
+   -------------------------------------------------- */
+
+/* Pendiente: todavía no ha llegado */
+
+.cliente-barbero[data-estado="Pendiente"] {
+    background: #64748b;
+    border-color: #475569;
+}
+
+/* Llegando: morado intenso */
+
+.cliente-barbero[data-estado="Llegando"] {
+    background: #7e22ce;
+    border-color: #581c87;
+}
+
+/* Esperando: naranja intenso */
+
+.cliente-barbero[data-estado="Esperando"] {
+    background: #ea580c;
+    border-color: #9a3412;
+}
+
+/* Atendiendo: azul claro intenso */
+
+.cliente-barbero[data-estado="Atendiendo"] {
+    background: #3b82f6;
+    border-color: #1d4ed8;
+
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Atendido: verde intenso */
+
+.cliente-barbero[data-estado="Atendido"] {
+    background: #15803d;
+    border-color: #14532d;
+}
+
+/* Retirado: rojo intenso */
+
+.cliente-barbero[data-estado="Retirado"] {
+    background: #dc2626;
+    border-color: #991b1b;
+}
+
+/* Resaltar al cliente del evento actual */
+
+.cliente-barbero.actual {
+    outline: 3px solid #0f172a;
+    outline-offset: 3px;
+
+    transform: scale(1.03);
+}
+
+
+/* --------------------------------------------------
+   8. CLIENTES RETIRADOS
+   -------------------------------------------------- */
+
+.salida-barbero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 55px;
+    padding: 15px;
+
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+
+    color: #9f1239;
+}
+
+/* Identificación de clientes retirados */
+
+.cliente-retirado {
+    padding: 9px 14px;
+
+    background: #dc2626;
+    color: #ffffff;
+
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+
+/* --------------------------------------------------
+   9. INDICADORES DE LA SIMULACIÓN
+   -------------------------------------------------- */
+
+#simulacion-barbero .metricas {
+    display: grid;
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+    gap: 14px;
+
+    margin: 20px 0;
+}
+
+#simulacion-barbero .metricas > div {
+    padding: 18px 12px;
+
+    text-align: center;
+
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+}
+
+#simulacion-barbero .metricas small {
+    display: block;
+
+    margin-bottom: 9px;
+    color: #58718b;
+}
+
+#simulacion-barbero .metricas strong {
+    display: block;
+
+    font-size: 26px;
+    color: #245b91;
+}
+
+
+/* --------------------------------------------------
+   10. BARRA DE PROGRESO
+   -------------------------------------------------- */
+
+#simulacion-barbero .barra {
+    width: 100%;
+    height: 14px;
+
+    margin: 20px 0;
+    overflow: hidden;
+
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+#barra-barbero {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #7e22ce,
+        #3b82f6
+    );
+
+    border-radius: 20px;
+
+    transition: width 0.3s ease;
+}
+
+
+/* --------------------------------------------------
+   11. MENSAJES DE ERROR
+   -------------------------------------------------- */
+
+#error-barbero:not([hidden]) {
+    display: block;
+
+    margin-top: 15px;
+    padding: 12px 15px;
+
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    color: #991b1b;
+}
+
+
+/* --------------------------------------------------
+   12. DISEÑO PARA PANTALLAS PEQUEÑAS
+   -------------------------------------------------- */
+
+@media (max-width: 700px) {
+
+    .escenario-barbero {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    #simulacion-barbero .metricas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 450px) {
+
+    .sala-espera {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #simulacion-barbero .metricas {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==================================================
+   PROBLEMA DE LOS FUMADORES
+   ================================================== */
+
+/* 1. ESCENARIO PRINCIPAL */
+
+.escenario-fumadores {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    margin: 25px 0;
+    padding: 25px;
+
+    background: #f7faff;
+    border: 1px solid #d6e4f3;
+    border-radius: 14px;
+}
+
+
+/* 2. DISTRIBUCIÓN DE LOS TRES FUMADORES */
+
+.grupo-fumadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tarjeta-fumador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 0;
+    min-height: 190px;
+    padding: 20px 12px;
+
+    color: #ffffff;
+    text-align: center;
+
+    border: 3px solid transparent;
+    border-radius: 14px;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+.icono-fumador {
+    font-size: 42px;
+}
+
+.tarjeta-fumador h3 {
+    margin: 0;
+    color: #ffffff;
+}
+
+.tarjeta-fumador p {
+    margin: 0;
+    font-size: 13px;
+    color: #ffffff;
+}
+
+.tarjeta-fumador strong {
+    padding: 7px 14px;
+
+    background: rgba(0, 0, 0, 0.24);
+    color: #ffffff;
+
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.tarjeta-fumador small {
+    color: #ffffff;
+    font-size: 12px;
+}
+
+
+/* 3. COLORES DE LOS INGREDIENTES */
+
+/* F1: Tabaco - Gris oscuro */
+.tarjeta-fumador[data-recurso="Tabaco"] {
+    background: #374151;
+    border-color: #111827;
+}
+
+/* F2: Papel - Azul claro */
+.tarjeta-fumador[data-recurso="Papel"] {
+    background: #3b82f6;
+    border-color: #1d4ed8;
+}
+
+/* F3: Fósforos - Naranja */
+.tarjeta-fumador[data-recurso="Fósforos"] {
+    background: #ea580c;
+    border-color: #9a3412;
+}
+
+
+/* 4. ESTADOS DE LOS FUMADORES */
+
+/* Esperando: apariencia normal */
+.tarjeta-fumador[data-estado="Esperando"] {
+    opacity: 0.88;
+}
+
+/* Preparando: borde amarillo */
+.tarjeta-fumador[data-estado="Preparando"] {
+    opacity: 1;
+
+    outline: 4px solid #facc15;
+    outline-offset: 3px;
+
+    transform: scale(1.02);
+}
+
+/* Fumando: borde verde */
+.tarjeta-fumador[data-estado="Fumando"] {
+    opacity: 1;
+
+    outline: 4px solid #16a34a;
+    outline-offset: 3px;
+
+    box-shadow: 0 0 20px rgba(22, 163, 74, 0.35);
+    transform: scale(1.03);
+}
+
+/* Identifica al fumador relacionado con el evento */
+.tarjeta-fumador.actual {
+    box-shadow: 0 0 0 3px #0f172a;
+}
+
+
+/* 5. ZONA DE LA MESA */
+
+.zona-mesa-fumadores {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    padding: 24px;
+
+    background: #ffffff;
+    border: 2px solid #d6e4f3;
+    border-radius: 14px;
+
+    text-align: center;
+}
+
+.zona-mesa-fumadores h3 {
+    margin: 0;
+    color: #23476b;
+}
+
+.zona-mesa-fumadores p {
+    margin: 0;
+    color: #475569;
+}
+
+
+/* 6. MESA COMPARTIDA */
+
+.mesa-fumadores {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    width: 100%;
+    max-width: 440px;
+    min-height: 170px;
+
+    padding: 22px;
+
+    background: #e2e8f0;
+    border: 4px solid #64748b;
+    border-radius: 20px;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.mesa-fumadores[data-ocupada="true"] {
+    background: #dbeafe;
+    border-color: #2563eb;
+
+    box-shadow: 0 0 18px rgba(37, 99, 235, 0.2);
+}
+
+.mesa-fumadores[data-ocupada="false"] {
+    background: #e2e8f0;
+    border-color: #64748b;
+}
+
+.icono-mesa {
+    font-size: 42px;
+}
+
+
+/* 7. INGREDIENTES SOBRE LA MESA */
+
+.ingredientes-mesa {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.ingrediente-mesa {
+    padding: 12px 18px;
+
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+
+    border-radius: 10px;
+}
+
+/* Tabaco: gris oscuro */
+.ingrediente-mesa[data-recurso="Tabaco"] {
+    background: #374151;
+}
+
+/* Papel: azul claro */
+.ingrediente-mesa[data-recurso="Papel"] {
+    background: #3b82f6;
+}
+
+/* Fósforos: naranja */
+.ingrediente-mesa[data-recurso="Fósforos"] {
+    background: #ea580c;
+}
+
+/* Mesa sin ingredientes */
+.mesa-vacia {
+    padding: 12px;
+    color: #475569;
+    font-weight: 600;
+}
+
+
+/* 8. AGENTE */
+
+.zona-agente {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 20px;
+
+    background: #ffffff;
+    border: 3px solid #64748b;
+    border-radius: 14px;
+
+    text-align: center;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.zona-agente h3 {
+    margin: 0;
+    color: #23476b;
+}
+
+.zona-agente p {
+    max-width: 430px;
+    margin: 0;
+    color: #475569;
+    font-size: 13px;
+}
+
+.icono-agente {
+    font-size: 42px;
+}
+
+#estado-agente {
+    display: inline-block;
+    padding: 8px 16px;
+
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* Agente disponible */
+.zona-agente[data-estado="Disponible"] {
+    background: #dcfce7;
+    border-color: #15803d;
+}
+
+.zona-agente[data-estado="Disponible"]
+#estado-agente {
+    background: #15803d;
+    color: #ffffff;
+}
+
+/* Agente esperando */
+.zona-agente[data-estado="Esperando"] {
+    background: #fef3c7;
+    border-color: #d97706;
+}
+
+.zona-agente[data-estado="Esperando"]
+#estado-agente {
+    background: #b45309;
+    color: #ffffff;
+}
+
+
+/* 9. LEYENDA DE LOS RECURSOS */
+
+.leyenda-recursos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+
+    margin: 20px 0;
+}
+
+.leyenda-recursos > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+
+    padding: 15px;
+
+    border-radius: 10px;
+    color: #ffffff;
+    text-align: center;
+}
+
+.leyenda-recursos strong {
+    font-size: 15px;
+}
+
+.leyenda-recursos span {
+    font-size: 12px;
+}
+
+.leyenda-recursos [data-recurso="Tabaco"] {
+    background: #374151;
+}
+
+.leyenda-recursos [data-recurso="Papel"] {
+    background: #3b82f6;
+}
+
+.leyenda-recursos [data-recurso="Fósforos"] {
+    background: #ea580c;
+}
+
+
+/* 10. INDICADORES Y BARRA DE PROGRESO */
+
+#simulacion-fumadores .metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+#simulacion-fumadores .metricas > div {
+    padding: 18px 12px;
+
+    background: #f1f6fc;
+    border: 1px solid #d6e4f3;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+#simulacion-fumadores .metricas small {
+    display: block;
+    margin-bottom: 9px;
+    color: #58718b;
+}
+
+#simulacion-fumadores .metricas strong {
+    display: block;
+    color: #245b91;
+    font-size: 26px;
+}
+
+#simulacion-fumadores .barra {
+    width: 100%;
+    height: 14px;
+    margin: 20px 0;
+
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+#barra-fumadores {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #374151,
+        #3b82f6,
+        #ea580c
+    );
+
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+
+/* 11. ERRORES DEL FORMULARIO */
+
+#error-fumadores:not([hidden]) {
+    display: block;
+
+    padding: 12px 15px;
+    margin-top: 15px;
+
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    color: #991b1b;
+}
+
+
+/* 12. DISEÑO RESPONSIVE */
+
+@media (max-width: 750px) {
+
+    .grupo-fumadores,
+    .leyenda-recursos {
+        grid-template-columns: 1fr;
+    }
+
+    #simulacion-fumadores .metricas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .escenario-fumadores {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 450px) {
+
+    #simulacion-fumadores .metricas {
+        grid-template-columns: 1fr;
+    }
+
+    .ingrediente-mesa {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+}

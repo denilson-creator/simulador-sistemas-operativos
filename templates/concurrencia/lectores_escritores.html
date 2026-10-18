@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lectores - Escritores | SO-Simulador</title>
+
+    <!-- Estilos existentes -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/concurrencia.css') }}">
+</head>
+
+<body>
+
+    <!-- =====================================
+         1. NAVEGACIÓN
+    ====================================== -->
+
+    <header>
+        <h1>SO-SIMULADOR</h1>
+        <p>Problemas clásicos de concurrencia</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+            <a href="/concurrencia">Concurrencia</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- =====================================
+             2. DESCRIPCIÓN
+        ====================================== -->
+
+        <section class="panel">
+            <h2>Lectores - Escritores</h2>
+
+            <p>
+                Varios lectores pueden consultar
+                simultáneamente un recurso compartido.
+                Sin embargo, cuando un escritor accede
+                al recurso, necesita acceso exclusivo.
+            </p>
+
+            <p>
+                Compara la prioridad a lectores y la
+                prioridad a escritores mediante una
+                simulación paso a paso.
+            </p>
+        </section>
+
+
+        <!-- =====================================
+             3. CONFIGURACIÓN
+        ====================================== -->
+
+        <section class="panel">
+
+            <h2>Configuración de la simulación</h2>
+
+            <div class="controles">
+
+                <label>
+                    Cantidad de lectores
+                    <input id="cantidad-lectores" type="number" min="1" max="10" value="3">
+                </label>
+
+                <label>
+                    Cantidad de escritores
+                    <input id="cantidad-escritores" type="number" min="1" max="10" value="2">
+                </label>
+
+                <label>
+                    Política de prioridad
+                    <select id="prioridad-acceso">
+                        <option value="lectores">
+                            Prioridad a lectores
+                        </option>
+
+                        <option value="escritores">
+                            Prioridad a escritores
+                        </option>
+                    </select>
+                </label>
+
+                <button id="preparar-lectores">
+                    Preparar simulación
+                </button>
+
+            </div>
+
+            <p id="error-lectores" role="alert" hidden></p>
+
+        </section>
+
+
+        <!-- =====================================
+             4. PANEL DE SIMULACIÓN
+        ====================================== -->
+
+        <section id="simulacion-lectores" class="panel" hidden>
+
+            <h2>Simulación paso a paso</h2>
+
+            <p>
+                Estado:
+                <strong id="estado-lectores">
+                    Preparada
+                </strong>
+            </p>
+
+
+            <!-- INDICADORES -->
+
+            <div class="metricas">
+
+                <div>
+                    <small>Tiempo lógico</small>
+                    <strong id="tiempo-lectores">0</strong>
+                </div>
+
+                <div>
+                    <small>Lecturas completadas</small>
+                    <strong id="lecturas-completadas">0</strong>
+                </div>
+
+                <div>
+                    <small>Escrituras completadas</small>
+                    <strong id="escrituras-completadas">0</strong>
+                </div>
+
+                <div>
+                    <small>Versión de datos</small>
+                    <strong id="version-datos">0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- BARRA DE PROGRESO -->
+
+            <div class="barra">
+                <div id="barra-lectores"></div>
+            </div>
+
+
+            <!-- =====================================
+                 5. REPRODUCCIÓN
+            ====================================== -->
+
+            <div class="controles">
+
+                <button id="reproducir-lectores">
+                    ▶ Reproducir
+                </button>
+
+                <button id="pausar-lectores">
+                    ⏸ Pausar
+                </button>
+
+                <button id="paso-lectores">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button id="reiniciar-lectores">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+                    <select id="velocidad-lectores">
+
+                        <option value="1200">
+                            Lenta
+                        </option>
+
+                        <option value="650" selected>
+                            Normal
+                        </option>
+
+                        <option value="250">
+                            Rápida
+                        </option>
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- =====================================
+                 6. ESCENARIO VISUAL
+            ====================================== -->
+
+            <h3>Acceso al recurso compartido</h3>
+
+            <div class="escenario-lectores">
+
+                <!-- LECTORES -->
+
+                <div class="grupo-acceso">
+
+                    <h3>Lectores</h3>
+
+                    <div id="lectores-visual">
+                        <!-- Se dibujan desde JavaScript -->
+                    </div>
+
+                </div>
+
+
+                <!-- BASE DE DATOS -->
+
+                <div class="base-compartida">
+
+                    <div class="base-icono">🗄️</div>
+
+                    <h3>Base de datos</h3>
+
+                    <p>
+                        Versión:
+                        <strong id="version-visual">0</strong>
+                    </p>
+
+                    <span id="estado-base">
+                        Disponible
+                    </span>
+
+                </div>
+
+
+                <!-- ESCRITORES -->
+
+                <div class="grupo-acceso">
+
+                    <h3>Escritores</h3>
+
+                    <div id="escritores-visual">
+                        <!-- Se dibujan desde JavaScript -->
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 7. COLAS DE ESPERA
+            ====================================== -->
+
+            <h3>Colas de espera</h3>
+
+            <div class="colas-acceso">
+
+                <div>
+                    <h4>Lectores esperando</h4>
+                    <div id="cola-lectores">Sin procesos</div>
+                </div>
+
+                <div>
+                    <h4>Escritores esperando</h4>
+                    <div id="cola-escritores">Sin procesos</div>
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 8. OPERACIÓN ACTUAL
+            ====================================== -->
+
+            <div class="mensaje-evento">
+
+                <h3>Operación actual</h3>
+
+                <p id="mensaje-lectores">
+                    Esperando el inicio de la simulación.
+                </p>
+
+                <p>
+                    Evento:
+                    <strong id="evento-lectores">0/0</strong>
+                </p>
+
+            </div>
+
+
+            <!-- =====================================
+                 9. REGISTRO DE EVENTOS
+            ====================================== -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap registro-concurrencia">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paso</th>
+                            <th>Tiempo</th>
+                            <th>Proceso</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="registro-lectores">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Simulación visual de Lectores - Escritores -->
+    <script src="{{ url_for('static', filename='js/lectores_escritores.js') }}" defer>
+    </script>
+</body>
+
+</html>

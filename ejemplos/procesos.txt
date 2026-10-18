@@ -1,0 +1,5 @@
+PID,llegada,duracion
+P0,0,6
+P1,1,3
+P2,3,2
+P3,5,4

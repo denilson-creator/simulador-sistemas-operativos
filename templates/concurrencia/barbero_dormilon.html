@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Barbero Dormilón | SO-Simulador</title>
+
+    <!-- Estilos generales del proyecto -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <!-- Estilos de concurrencia -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/concurrencia.css') }}">
+</head>
+
+<body>
+
+    <!-- ========================================
+         1. ENCABEZADO Y NAVEGACIÓN
+    ========================================= -->
+
+    <header>
+        <h1>SO-SIMULADOR</h1>
+
+        <p>Problemas clásicos de concurrencia</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+
+            <a href="/concurrencia">Concurrencia</a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- ========================================
+             2. DESCRIPCIÓN DEL PROBLEMA
+        ========================================= -->
+
+        <section class="panel">
+
+            <h2>Barbero Dormilón</h2>
+
+            <p>
+                Este problema representa la sincronización
+                entre un barbero y varios clientes que
+                comparten una barbería con una cantidad
+                limitada de sillas de espera.
+            </p>
+
+            <p>
+                Cuando no hay clientes, el barbero duerme.
+                Si llega un cliente, comienza a atenderlo.
+                Los demás esperan si existen sillas
+                disponibles; de lo contrario, se retiran.
+            </p>
+
+        </section>
+
+
+        <!-- ========================================
+             3. CONFIGURACIÓN
+        ========================================= -->
+
+        <section class="panel">
+
+            <h2>Configuración de la simulación</h2>
+
+            <div class="controles">
+
+                <label>
+                    Sillas de espera
+
+                    <input id="cantidad-sillas" type="number" min="0" max="10" value="3">
+                </label>
+
+
+                <label>
+                    Cantidad de clientes
+
+                    <input id="cantidad-clientes" type="number" min="1" max="30" value="10">
+                </label>
+
+
+                <label>
+                    Duración de cada corte
+
+                    <input id="duracion-corte" type="number" min="1" max="10" value="3">
+                </label>
+
+
+                <label>
+                    Frecuencia de llegada
+
+                    <select id="tipo-llegada">
+
+                        <option value="normal">
+                            Normal
+                        </option>
+
+                        <option value="intensa" selected>
+                            Intensa
+                        </option>
+
+                    </select>
+                </label>
+
+
+                <button id="preparar-barbero">
+                    Preparar simulación
+                </button>
+
+            </div>
+
+            <p id="error-barbero" role="alert" hidden></p>
+
+        </section>
+
+
+        <!-- ========================================
+             4. PANEL DE SIMULACIÓN
+        ========================================= -->
+
+        <section id="simulacion-barbero" class="panel" hidden>
+
+            <h2>Simulación paso a paso</h2>
+
+            <p>
+                Estado:
+                <strong id="estado-simulacion-barbero">
+                    Preparada
+                </strong>
+            </p>
+
+
+            <!-- INDICADORES -->
+
+            <div class="metricas">
+
+                <div>
+                    <small>Tiempo lógico</small>
+                    <strong id="tiempo-barbero">0</strong>
+                </div>
+
+                <div>
+                    <small>Clientes atendidos</small>
+                    <strong id="total-atendidos">0</strong>
+                </div>
+
+                <div>
+                    <small>Clientes retirados</small>
+                    <strong id="total-retirados">0</strong>
+                </div>
+
+                <div>
+                    <small>Sillas ocupadas</small>
+                    <strong id="sillas-ocupadas">0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- BARRA DE PROGRESO -->
+
+            <div class="barra">
+
+                <div id="barra-barbero"></div>
+
+            </div>
+
+
+            <!-- ========================================
+                 5. CONTROLES DE REPRODUCCIÓN
+            ========================================= -->
+
+            <div class="controles">
+
+                <button id="reproducir-barbero">
+                    ▶ Reproducir
+                </button>
+
+                <button id="pausar-barbero">
+                    ⏸ Pausar
+                </button>
+
+                <button id="paso-barbero">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button id="reiniciar-barbero">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+
+                    <select id="velocidad-barbero">
+
+                        <option value="1200">
+                            Lenta
+                        </option>
+
+                        <option value="650" selected>
+                            Normal
+                        </option>
+
+                        <option value="250">
+                            Rápida
+                        </option>
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- ========================================
+                 6. ESCENARIO DE LA BARBERÍA
+            ========================================= -->
+
+            <h3>Estado de la barbería</h3>
+
+            <div class="escenario-barbero">
+
+
+                <!-- BARBERO -->
+
+                <div id="barbero-visual" class="zona-barbero" data-estado="Dormido">
+
+                    <h3>Barbero</h3>
+
+                    <div class="icono-barbero">
+                        ✂️
+                    </div>
+
+                    <strong id="estado-barbero">
+                        Dormido
+                    </strong>
+
+                </div>
+
+
+                <!-- SILLÓN DE CORTE -->
+
+                <div class="zona-corte">
+
+                    <h3>Sillón de corte</h3>
+
+                    <div id="sillon-barbero" class="sillon-barbero" data-ocupado="false">
+
+                        <div class="icono-sillon">
+                            💈
+                        </div>
+
+                        <strong id="cliente-en-corte">
+                            Libre
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================
+                 7. SALA DE ESPERA
+            ========================================= -->
+
+            <h3>Sala de espera</h3>
+
+            <p>
+                Los clientes esperan en orden de llegada.
+                Las sillas tienen capacidad limitada.
+            </p>
+
+            <div id="sillas-barbero" class="sala-espera">
+
+                <!-- JavaScript dibujará las sillas -->
+
+            </div>
+
+
+            <!-- ========================================
+                 8. ESTADO DE LOS CLIENTES
+            ========================================= -->
+
+            <h3>Clientes de la simulación</h3>
+
+            <div id="clientes-barbero" class="lista-clientes-barbero">
+
+                <!-- JavaScript creará las tarjetas -->
+
+            </div>
+
+
+            <!-- ========================================
+                 9. CLIENTES QUE SE RETIRARON
+            ========================================= -->
+
+            <h3>Clientes retirados</h3>
+
+            <div id="clientes-retirados" class="salida-barbero">
+
+                Sin clientes retirados.
+
+            </div>
+
+
+            <!-- ========================================
+                 10. OPERACIÓN ACTUAL
+            ========================================= -->
+
+            <div class="mensaje-evento">
+
+                <h3>Operación actual</h3>
+
+                <p id="mensaje-barbero">
+                    Esperando el inicio de la simulación.
+                </p>
+
+                <p>
+                    Evento:
+                    <strong id="evento-barbero">0/0</strong>
+                </p>
+
+            </div>
+
+
+            <!-- ========================================
+                 11. REGISTRO DE EVENTOS
+            ========================================= -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap registro-concurrencia">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Paso</th>
+                            <th>Tiempo</th>
+                            <th>Actor</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="registro-barbero">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Simulación visual del Barbero Dormilón -->
+    <script src="{{ url_for('static', filename='js/barbero_dormilon.js') }}" defer>
+    </script>
+</body>
+
+</html>

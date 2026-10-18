@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Productor - Consumidor | SO-Simulador</title>
+
+    <!-- Estilos generales del simulador -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <!-- Estilos del módulo de concurrencia -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/concurrencia.css') }}">
+</head>
+
+<body>
+
+    <!-- ===================================== -->
+    <!-- 1. ENCABEZADO Y NAVEGACIÓN            -->
+    <!-- ===================================== -->
+
+    <header>
+        <h1>SO-SIMULADOR</h1>
+        <p>Problemas clásicos de concurrencia</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+
+            <a href="/concurrencia">
+                Problemas de concurrencia
+            </a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- ===================================== -->
+        <!-- 2. DESCRIPCIÓN DEL PROBLEMA           -->
+        <!-- ===================================== -->
+
+        <section class="panel">
+
+            <h2>Productor - Consumidor</h2>
+
+            <p>
+                Simulación del acceso a un búfer compartido
+                mediante semáforos.
+
+                El productor genera elementos y el consumidor
+                los retira respetando la capacidad del búfer.
+            </p>
+
+        </section>
+
+
+        <!-- ===================================== -->
+        <!-- 3. CONFIGURACIÓN                     -->
+        <!-- ===================================== -->
+
+        <section class="panel">
+
+            <h2>Configuración de la simulación</h2>
+
+            <div class="controles">
+
+                <label>
+                    Capacidad del búfer
+
+                    <input
+                        id="capacidad"
+                        type="number"
+                        min="1"
+                        max="20"
+                        value="5">
+                </label>
+
+                <label>
+                    Cantidad de elementos
+
+                    <input
+                        id="cantidad-elementos"
+                        type="number"
+                        min="1"
+                        max="100"
+                        value="10">
+                </label>
+
+                <label>
+                    Orden de ejecución
+
+                    <select id="orden">
+
+                        <option value="alternado">
+                            Alternado
+                        </option>
+
+                        <option value="productor">
+                            Productor primero
+                        </option>
+
+                        <option value="consumidor">
+                            Consumidor primero
+                        </option>
+
+                    </select>
+                </label>
+
+                <button id="preparar">
+                    Preparar simulación
+                </button>
+
+            </div>
+
+            <p id="error-concurrencia"
+               role="alert"
+               hidden></p>
+
+        </section>
+
+
+        <!-- ===================================== -->
+        <!-- 4. SIMULACIÓN VISUAL                  -->
+        <!-- ===================================== -->
+
+        <section id="simulacion-concurrencia"
+                 class="panel"
+                 hidden>
+
+            <h2>Simulación paso a paso</h2>
+
+            <p>
+                Estado:
+                <strong id="estado-simulacion">
+                    Preparada
+                </strong>
+            </p>
+
+
+            <!-- INDICADORES -->
+
+            <div class="metricas">
+
+                <div>
+                    <small>Producidos</small>
+                    <strong id="producidos">0</strong>
+                </div>
+
+                <div>
+                    <small>Consumidos</small>
+                    <strong id="consumidos">0</strong>
+                </div>
+
+                <div>
+                    <small>Ocupación del búfer</small>
+                    <strong id="ocupacion">0/5</strong>
+                </div>
+
+                <div>
+                    <small>Eventos</small>
+                    <strong id="evento-actual">0/0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- BARRA DE PROGRESO -->
+
+            <div class="barra">
+
+                <div id="barra-concurrencia"></div>
+
+            </div>
+
+
+            <!-- CONTROLES DE REPRODUCCIÓN -->
+
+            <div class="controles">
+
+                <button id="reproducir-concurrencia">
+                    ▶ Reproducir
+                </button>
+
+                <button id="pausar-concurrencia">
+                    ⏸ Pausar
+                </button>
+
+                <button id="paso-concurrencia">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button id="reiniciar-concurrencia">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+
+                    <select id="velocidad-concurrencia">
+
+                        <option value="1200">Lenta</option>
+
+                        <option value="650" selected>
+                            Normal
+                        </option>
+
+                        <option value="250">Rápida</option>
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- 5. PRODUCTOR, BÚFER Y CONSUMIDOR      -->
+            <!-- ===================================== -->
+
+            <div class="escenario-concurrencia">
+
+                <!-- PRODUCTOR -->
+
+                <div class="actor actor-productor">
+
+                    <div class="actor-icono">📦</div>
+
+                    <h3>Productor</h3>
+
+                    <span id="estado-productor">
+                        Esperando
+                    </span>
+
+                </div>
+
+
+                <div class="flecha-concurrencia">
+                    →
+                </div>
+
+
+                <!-- BÚFER COMPARTIDO -->
+
+                <div class="buffer-contenedor">
+
+                    <h3>Búfer compartido</h3>
+
+                    <div id="buffer-visual"
+                         class="buffer-visual">
+                    </div>
+
+                    <p id="buffer-texto">
+                        Búfer vacío
+                    </p>
+
+                </div>
+
+
+                <div class="flecha-concurrencia">
+                    →
+                </div>
+
+
+                <!-- CONSUMIDOR -->
+
+                <div class="actor actor-consumidor">
+
+                    <div class="actor-icono">⚙️</div>
+
+                    <h3>Consumidor</h3>
+
+                    <span id="estado-consumidor">
+                        Esperando
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- 6. SEMÁFOROS                        -->
+            <!-- ===================================== -->
+
+            <h3>Estado de los semáforos</h3>
+
+            <div class="semaforos">
+
+                <div class="semaforo">
+
+                    <small>Mutex</small>
+
+                    <strong id="valor-mutex">1</strong>
+
+                </div>
+
+                <div class="semaforo">
+
+                    <small>Vacíos</small>
+
+                    <strong id="valor-vacios">5</strong>
+
+                </div>
+
+                <div class="semaforo">
+
+                    <small>Llenos</small>
+
+                    <strong id="valor-llenos">0</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- 7. OPERACIÓN ACTUAL                 -->
+            <!-- ===================================== -->
+
+            <div class="mensaje-evento">
+
+                <h3>Operación actual</h3>
+
+                <p id="mensaje-actual">
+                    Esperando el inicio de la simulación.
+                </p>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- 8. HISTORIAL DE EVENTOS             -->
+            <!-- ===================================== -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap registro-concurrencia">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Paso</th>
+                            <th>Actor</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="registro-eventos">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ===================================== -->
+    <!-- 9. ARCHIVO JAVASCRIPT                 -->
+    <!-- ===================================== -->
+
+    <script
+        src="{{ url_for('static', filename='js/concurrencia.js') }}"
+        defer>
+    </script>
+
+</body>
+</html>

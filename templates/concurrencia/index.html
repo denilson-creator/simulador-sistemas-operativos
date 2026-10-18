@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Concurrencia · SO-SIMULADOR</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/styles.css') }}">
+</head>
+
+<body>
+    <header>
+        <h1>SO-SIMULADOR</h1>
+        <p>Problemas clásicos de concurrencia</p>
+        <nav><a href="/">Planificación CPU</a><a class="activo" href="/concurrencia">Concurrencia</a></nav>
+    </header>
+    <main>
+        <section class="panel">
+            <h2>Problemas de concurrencia</h2>
+        
+            <div class="tarjetas">
+                <article>
+                    <h3>Productor–Consumidor</h3>
+                    <p>Búfer limitado y semáforos.</p>
+                    <a href="{{ url_for('pagina_productor_consumidor') }}">
+                        Productor - Consumidor
+                    </a>
+                </article>
+                <article>
+                    <h3>Filósofos comensales</h3>
+                    <p>Exclusión mutua e interbloqueo.</p>
+                    <a href="{{ url_for('pagina_filosofos') }}">
+                        Filósofos comensales
+                    </a>
+                </article>
+                <article>
+                    <h3>Lectores–Escritores</h3>
+                    <p>Acceso compartido a datos.</p>
+                    <a href="{{ url_for('pagina_lectores_escritores') }}">
+                        Lectores - Escritores
+                    </a>
+                </article>
+                <article>
+                    <h3>Barbero dormilón</h3>
+                    <p>Sincronización y sala de espera.</p>
+                    <a href="{{ url_for('pagina_barbero') }}">
+                        Barbero Dormilón
+                    </a>
+                </article>
+                <article>
+                    <h3>Fumadores</h3>
+                    <p>Agente y sincronización de recursos.</p>
+                    <a href="{{ url_for('pagina_fumadores') }}">
+                        Problema de los Fumadores
+                    </a>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

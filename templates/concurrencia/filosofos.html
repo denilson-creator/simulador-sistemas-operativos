@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Filósofos comensales | SO-Simulador</title>
+
+    <!-- Estilos generales -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <!-- Estilos de concurrencia -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/concurrencia.css') }}">
+
+</head>
+
+<body>
+
+    <!-- ========================================== -->
+    <!-- 1. ENCABEZADO Y NAVEGACIÓN                -->
+    <!-- ========================================== -->
+
+    <header>
+
+        <h1>SO-SIMULADOR</h1>
+
+        <p>Problemas clásicos de concurrencia</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+
+            <a href="/concurrencia">
+                Problemas de concurrencia
+            </a>
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- ====================================== -->
+        <!-- 2. DESCRIPCIÓN DEL PROBLEMA           -->
+        <!-- ====================================== -->
+
+        <section class="panel">
+
+            <h2>Filósofos comensales</h2>
+
+            <p>
+                Cinco filósofos comparten cinco tenedores
+                ubicados alrededor de una mesa circular.
+
+                Cada filósofo necesita dos tenedores
+                adyacentes para poder comer.
+            </p>
+
+            <p>
+                La simulación permite observar cómo
+                se comparten los recursos y cómo puede
+                producirse un interbloqueo (deadlock).
+            </p>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- 3. CONFIGURACIÓN                     -->
+        <!-- ====================================== -->
+
+        <section class="panel">
+
+            <h2>Configuración de la simulación</h2>
+
+            <div class="controles">
+
+                <label>
+                    Modalidad de ejecución
+
+                    <select id="modo-filosofos">
+
+                        <option value="seguro">
+                            Solución segura
+                        </option>
+
+                        <option value="interbloqueo">
+                            Provocar interbloqueo
+                        </option>
+
+                    </select>
+                </label>
+
+
+                <label>
+                    Comidas por filósofo
+
+                    <input id="cantidad-comidas" type="number" min="1" max="10" value="2">
+                </label>
+
+
+                <button id="preparar-filosofos">
+                    Preparar simulación
+                </button>
+
+            </div>
+
+
+            <p id="error-filosofos" role="alert" hidden>
+            </p>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- 4. PANEL DE SIMULACIÓN                -->
+        <!-- ====================================== -->
+
+        <section id="simulacion-filosofos" class="panel" hidden>
+
+            <h2>Simulación paso a paso</h2>
+
+            <p>
+                Estado:
+                <strong id="estado-filosofos">
+                    Preparada
+                </strong>
+            </p>
+
+
+            <!-- INDICADORES GENERALES -->
+
+            <div class="metricas">
+
+                <div>
+                    <small>Filósofos</small>
+                    <strong>5</strong>
+                </div>
+
+                <div>
+                    <small>Comidas completadas</small>
+                    <strong id="total-comidas">0</strong>
+                </div>
+
+                <div>
+                    <small>Tenedores disponibles</small>
+                    <strong id="tenedores-libres">5</strong>
+                </div>
+
+                <div>
+                    <small>Evento actual</small>
+                    <strong id="evento-filosofos">0/0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- BARRA DE AVANCE -->
+
+            <div class="barra">
+                <div id="barra-filosofos"></div>
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 5. CONTROLES DE REPRODUCCIÓN       -->
+            <!-- ================================== -->
+
+            <div class="controles">
+
+                <button id="reproducir-filosofos">
+                    ▶ Reproducir
+                </button>
+
+                <button id="pausar-filosofos">
+                    ⏸ Pausar
+                </button>
+
+                <button id="paso-filosofos">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button id="reiniciar-filosofos">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+
+                    <select id="velocidad-filosofos">
+
+                        <option value="1200">Lenta</option>
+
+                        <option value="650" selected>
+                            Normal
+                        </option>
+
+                        <option value="250">Rápida</option>
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 6. MESA DE LOS FILÓSOFOS          -->
+            <!-- ================================== -->
+
+            <h3>Mesa compartida</h3>
+
+            <div class="escenario-filosofos">
+
+                <div id="mesa-filosofos" class="mesa-filosofos">
+
+                    <!-- Los filósofos y tenedores
+                         se dibujarán mediante JS -->
+
+                </div>
+
+            </div>
+
+
+            <!-- LEYENDA DE ESTADOS -->
+
+            <div class="leyenda-filosofos">
+
+                <span>Pensando</span>
+                <span>Hambriento</span>
+                <span>Esperando</span>
+                <span>Comiendo</span>
+                <span>Bloqueado</span>
+                <span>Terminado</span>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 7. ESTADO DE LOS FILÓSOFOS        -->
+            <!-- ================================== -->
+
+            <h3>Estado de cada filósofo</h3>
+
+            <div class="tabla-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Filósofo</th>
+                            <th>Estado</th>
+                            <th>Comidas realizadas</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-filosofos">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 8. ESTADO DE LOS TENEDORES        -->
+            <!-- ================================== -->
+
+            <h3>Estado de los tenedores</h3>
+
+            <div class="tabla-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tenedor</th>
+                            <th>Estado</th>
+                            <th>Propietario</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-tenedores">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 9. DESCRIPCIÓN DEL EVENTO         -->
+            <!-- ================================== -->
+
+            <div class="mensaje-evento">
+
+                <h3>Operación actual</h3>
+
+                <p id="mensaje-filosofos">
+                    Esperando el inicio de la simulación.
+                </p>
+
+            </div>
+
+
+            <!-- AVISO DE INTERBLOQUEO -->
+
+            <div id="alerta-deadlock" class="alerta-deadlock" role="alert" hidden>
+
+                <h3>Interbloqueo detectado</h3>
+
+                <p>
+                    Todos los filósofos están bloqueados
+                    esperando un recurso que está
+                    ocupado por otro filósofo.
+                </p>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- 10. REGISTRO DE EVENTOS           -->
+            <!-- ================================== -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap registro-concurrencia">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Paso</th>
+                            <th>Actor</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="registro-filosofos">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================== -->
+    <!-- 11. JAVASCRIPT                            -->
+    <!-- ========================================== -->
+
+    <!-- Control de la simulación de filósofos -->
+    <script src="{{ url_for('static', filename='js/filosofos.js') }}" defer>
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fumadores | SO-Simulador</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/concurrencia.css') }}">
+</head>
+
+<body>
+
+    <!-- 1. ENCABEZADO Y NAVEGACIÓN -->
+
+    <header>
+        <h1>SO-SIMULADOR</h1>
+
+        <p>Problemas clásicos de concurrencia</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+            <a href="/concurrencia">Concurrencia</a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- 2. DESCRIPCIÓN DEL PROBLEMA -->
+
+        <section class="panel">
+
+            <h2>Problema de los Fumadores</h2>
+
+            <p>
+                Este problema representa la sincronización
+                entre un agente y tres fumadores que
+                necesitan tres ingredientes: tabaco,
+                papel y fósforos.
+            </p>
+
+            <p>
+                Cada fumador posee un ingrediente.
+                El agente coloca los otros dos sobre
+                la mesa y solamente el fumador que
+                tiene el ingrediente faltante puede
+                realizar su operación.
+            </p>
+
+        </section>
+
+
+        <!-- 3. CONFIGURACIÓN -->
+
+        <section class="panel">
+
+            <h2>Configuración de la simulación</h2>
+
+            <div class="controles">
+
+                <label>
+                    Cantidad de rondas
+
+                    <input id="cantidad-rondas" type="number" min="1" max="30" value="9">
+                </label>
+
+                <label>
+                    Duración de la operación
+
+                    <input id="duracion-fumadores" type="number" min="1" max="10" value="3">
+                </label>
+
+                <label>
+                    Modalidad
+
+                    <select id="modo-fumadores">
+
+                        <option value="rotativo">
+                            Rotativo
+                        </option>
+
+                        <option value="aleatorio">
+                            Aleatorio
+                        </option>
+
+                    </select>
+                </label>
+
+                <button id="preparar-fumadores">
+                    Preparar simulación
+                </button>
+
+            </div>
+
+            <p id="error-fumadores" role="alert" hidden></p>
+
+        </section>
+
+
+        <!-- 4. PANEL DE SIMULACIÓN -->
+
+        <section id="simulacion-fumadores" class="panel" hidden>
+
+            <h2>Simulación paso a paso</h2>
+
+            <p>
+                Estado:
+                <strong id="estado-simulacion-fumadores">
+                    Preparada
+                </strong>
+            </p>
+
+
+            <!-- 5. INDICADORES -->
+
+            <div class="metricas">
+
+                <div>
+                    <small>Tiempo lógico</small>
+                    <strong id="tiempo-fumadores">0</strong>
+                </div>
+
+                <div>
+                    <small>Ronda actual</small>
+                    <strong id="ronda-actual">0</strong>
+                </div>
+
+                <div>
+                    <small>Operaciones completadas</small>
+                    <strong id="total-operaciones">0</strong>
+                </div>
+
+                <div>
+                    <small>Evento</small>
+                    <strong id="evento-fumadores">0/0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- BARRA DE PROGRESO -->
+
+            <div class="barra">
+                <div id="barra-fumadores"></div>
+            </div>
+
+
+            <!-- 6. CONTROLES DE REPRODUCCIÓN -->
+
+            <div class="controles">
+
+                <button id="reproducir-fumadores">
+                    ▶ Reproducir
+                </button>
+
+                <button id="pausar-fumadores">
+                    ⏸ Pausar
+                </button>
+
+                <button id="paso-fumadores">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button id="reiniciar-fumadores">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+
+                    <select id="velocidad-fumadores">
+
+                        <option value="1200">
+                            Lenta
+                        </option>
+
+                        <option value="650" selected>
+                            Normal
+                        </option>
+
+                        <option value="250">
+                            Rápida
+                        </option>
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- 7. ESCENARIO PRINCIPAL -->
+
+            <h3>Sincronización de los fumadores</h3>
+
+            <div class="escenario-fumadores">
+
+                <!-- TRES FUMADORES -->
+
+                <div class="grupo-fumadores">
+
+                    <div id="fumador-F1" class="tarjeta-fumador" data-recurso="Tabaco" data-estado="Esperando">
+
+                        <div class="icono-fumador">👤</div>
+
+                        <h3>Fumador 1</h3>
+
+                        <p>Ingrediente propio: Tabaco</p>
+
+                        <strong id="estado-F1">
+                            Esperando
+                        </strong>
+
+                        <small>
+                            Operaciones:
+                            <span id="cantidad-F1">0</span>
+                        </small>
+
+                    </div>
+
+
+                    <div id="fumador-F2" class="tarjeta-fumador" data-recurso="Papel" data-estado="Esperando">
+
+                        <div class="icono-fumador">👤</div>
+
+                        <h3>Fumador 2</h3>
+
+                        <p>Ingrediente propio: Papel</p>
+
+                        <strong id="estado-F2">
+                            Esperando
+                        </strong>
+
+                        <small>
+                            Operaciones:
+                            <span id="cantidad-F2">0</span>
+                        </small>
+
+                    </div>
+
+
+                    <div id="fumador-F3" class="tarjeta-fumador" data-recurso="Fósforos" data-estado="Esperando">
+
+                        <div class="icono-fumador">👤</div>
+
+                        <h3>Fumador 3</h3>
+
+                        <p>Ingrediente propio: Fósforos</p>
+
+                        <strong id="estado-F3">
+                            Esperando
+                        </strong>
+
+                        <small>
+                            Operaciones:
+                            <span id="cantidad-F3">0</span>
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MESA COMPARTIDA -->
+
+                <div class="zona-mesa-fumadores">
+
+                    <h3>Mesa compartida</h3>
+
+                    <div id="mesa-fumadores" class="mesa-fumadores" data-ocupada="false">
+
+                        <div class="icono-mesa">🚬</div>
+
+                        <div id="ingredientes-mesa" class="ingredientes-mesa">
+
+                            <span class="mesa-vacia">
+                                Mesa vacía
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <p id="estado-mesa-fumadores">
+                        Sin ingredientes disponibles
+                    </p>
+
+                </div>
+
+
+                <!-- AGENTE -->
+
+                <div id="agente-fumadores" class="zona-agente" data-estado="Disponible">
+
+                    <div class="icono-agente">🧑‍💼</div>
+
+                    <h3>Agente</h3>
+
+                    <strong id="estado-agente">
+                        Disponible
+                    </strong>
+
+                    <p>
+                        Coloca dos ingredientes sobre
+                        la mesa y espera a que el fumador
+                        correspondiente termine.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- 8. EXPLICACIÓN DE LOS INGREDIENTES -->
+
+            <h3>Ingredientes y participantes</h3>
+
+            <div class="leyenda-recursos">
+
+                <div data-recurso="Tabaco">
+                    <strong>Tabaco</strong>
+                    <span>Fumador 1</span>
+                </div>
+
+                <div data-recurso="Papel">
+                    <strong>Papel</strong>
+                    <span>Fumador 2</span>
+                </div>
+
+                <div data-recurso="Fósforos">
+                    <strong>Fósforos</strong>
+                    <span>Fumador 3</span>
+                </div>
+
+            </div>
+
+
+            <!-- 9. OPERACIÓN ACTUAL -->
+
+            <div class="mensaje-evento">
+
+                <h3>Operación actual</h3>
+
+                <p id="mensaje-fumadores">
+                    Esperando el inicio de la simulación.
+                </p>
+
+            </div>
+
+
+            <!-- 10. REGISTRO DE EVENTOS -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap registro-concurrencia">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Paso</th>
+                            <th>Tiempo</th>
+                            <th>Ronda</th>
+                            <th>Actor</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="registro-fumadores">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Simulación del problema de los Fumadores -->
+    <script src="{{ url_for('static', filename='js/fumadores.js') }}" defer>
+    </script>
+
+</body>
+
+</html>

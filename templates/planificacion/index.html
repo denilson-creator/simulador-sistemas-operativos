@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SO-SIMULADOR</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/styles.css') }}">
+</head>
+
+<body>
+    <header>
+        <h1>SO-SIMULADOR</h1>
+        <p>Simulador de Sistemas Operativos</p>
+        <nav><a class="activo" href="/">Planificación CPU</a><a href="/concurrencia">Concurrencia </a>
+        </nav>
+    </header>
+    <main>
+        <section class="panel">
+            <h2>Configuración de procesos</h2>
+            <div class="controles"><label>Política<select id="politica">
+                        <option>FCFS</option>
+                        <option>SJF</option>
+                        <option>SRTF</option>
+                        <option value="RR">Round Robin</option>
+                    </select></label><label id="box-quantum" hidden>Quantum<input id="quantum" type="number" min="1"
+                        max="1000" value="2"></label><label>Cantidad (1–100)<input type="number" id="cantidad" min="1"
+                        max="100" value="4"></label><button id="generar" class="secundario">Generar filas</button></div>
+            <div class="controles"><label class="archivo">Importar procesos (.txt / .csv)<input id="archivo" type="file"
+                        accept=".txt,.csv,text/plain,text/csv"></label><button id="ejemplo"
+                    class="secundario">Restablecer ejemplo</button><button id="ejecutar">Preparar simulación</button>
+            </div>
+            <p class="nota">Formato TXT: <code>PID,llegada,duracion</code> por línea. Admite encabezado y líneas vacías.</p>
+            <div class="tabla-wrap">
+                <table id="tabla-entrada">
+                    <thead>
+                        <tr>
+                            <th>Proceso</th>
+                            <th>Llegada</th>
+                            <th>Duración</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas"></tbody>
+                </table>
+            </div>
+            <p id="error" role="alert" class="error" hidden></p>
+        </section>
+        <section id="simulacion" class="panel" hidden>
+            <div class="cabecera">
+                <h2>Simulación en ejecución</h2><span id="estado" class="chip">Preparada</span>
+            </div>
+            <div class="metricas">
+                <div><small>Tiempo actual</small><strong id="tiempo">0</strong></div>
+                <div><small>Completados</small><strong id="completados">0/0</strong></div>
+                <div><small>Progreso general</small><strong id="porcentaje">0%</strong></div>
+                <div><small>CPU ocupada</small><strong id="uso">0%</strong></div>
+            </div>
+            <div class="barra">
+                <div id="avance"></div>
+            </div>
+            <div class="controles"><button id="iniciar">▶ Reproducir</button><button id="pausar" class="secundario">⏸
+                    Pausar</button><button id="paso" class="secundario">⏭ Siguiente paso</button><button id="reiniciar"
+                    class="secundario">↺ Reiniciar</button><label>Velocidad<select id="velocidad">
+                        <option value="1200">Lenta</option>
+                        <option value="650" selected>Normal</option>
+                        <option value="250">Rápida</option>
+                        <option value="70">Muy rápida</option>
+                    </select></label></div>
+            <h3>Diagrama de Gantt</h3>
+            <p class="nota">La línea vertical naranja señala el tiempo actual. Desplázate horizontalmente para ver
+                simulaciones largas.</p>
+            <div id="gantt" class="gantt-scroll"></div>
+            <div class="dos">
+                <div class="cuadro">
+                    <h3>Procesador (CPU)</h3>
+                    <div id="cpu" class="cpu">Esperando</div>
+                    <p id="detalle-cpu" class="nota"></p>
+                </div>
+                <div class="cuadro">
+                    <h3>Cola de listos</h3>
+                    <div id="cola" class="chips"></div>
+                </div>
+            </div>
+            <h3>Estado de cada proceso</h3>
+            <div id="estados" class="tabla-wrap"></div>
+            <h3>Resultados finales</h3>
+            <div id="resultados" class="tabla-wrap"></div>
+        </section>
+    </main>
+    <script src="{{ url_for('static',filename='js/interfaz.js') }}" defer></script>
+</body>
+
+</html>
