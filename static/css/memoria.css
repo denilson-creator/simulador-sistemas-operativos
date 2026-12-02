@@ -1,0 +1,420 @@
+
+/* =========================================
+   GESTIÓN DE MEMORIA - SO SIMULADOR
+   Estilos independientes del resto del proyecto
+========================================= */
+
+.mem-config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.mem-config-grid label,
+.controles label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-weight: 600;
+    color: #344054;
+}
+
+.mem-config-grid input,
+.mem-config-grid select,
+.controles input,
+.controles select,
+.particion-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+}
+
+.nota {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cabecera,
+.controles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cabecera {
+    justify-content: space-between;
+}
+
+.controles {
+    margin: 18px 0;
+}
+
+.controles button,
+.controles-reproduccion button {
+    cursor: pointer;
+}
+
+.secundario {
+    background: #eaf2ff !important;
+    color: #2563a8 !important;
+    border: 1px solid #c7dcf7 !important;
+}
+
+.chip {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eaf2ff;
+    color: #2563a8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.error {
+    color: #b42318;
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: 12px;
+}
+
+.particiones-entrada {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.particion-campo {
+    background: #f5f8fc;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.particion-campo label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.tabla-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+}
+
+#tabla-procesos input {
+    width: 90px;
+    padding: 8px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+}
+
+#tabla-procesos button {
+    background: #fee4e2;
+    color: #b42318;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+/* =========================================
+   INDICADORES
+========================================= */
+
+.metricas-memoria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.metricas-memoria > div {
+    background: #f8fafc;
+    border: 1px solid #e4eaf1;
+    border-radius: 10px;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.metricas-memoria small {
+    color: #667085;
+    font-size: 13px;
+}
+
+.metricas-memoria strong {
+    font-size: 23px;
+    color: #2563a8;
+}
+
+.metricas-memoria span {
+    color: #667085;
+    font-size: 13px;
+}
+
+/* =========================================
+   BARRA DE DISTRIBUCIÓN
+========================================= */
+
+.memoria-barra {
+    width: 100%;
+    height: 24px;
+    display: flex;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #e8edf3;
+    margin: 15px 0;
+}
+
+#barra-ocupada {
+    width: 0%;
+    background: #3989d8;
+    transition: width 0.3s;
+}
+
+#barra-libre {
+    flex: 1;
+    background: #22a06b;
+    transition: width 0.3s;
+}
+
+.memoria-leyenda {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #475467;
+}
+
+.memoria-leyenda span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.memoria-leyenda i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.color-ocupada {
+    background: #3989d8;
+}
+
+.color-libre {
+    background: #22a06b;
+}
+
+/* =========================================
+   REPRESENTACIÓN GRÁFICA DE RAM
+========================================= */
+
+.memoria-layout {
+    display: grid;
+    grid-template-columns: 100px minmax(180px, 1fr) minmax(220px, 0.8fr);
+    gap: 15px;
+    align-items: stretch;
+    margin: 20px 0;
+}
+
+.memoria-escala {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #667085;
+    font-size: 12px;
+}
+
+#escala-memoria {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+    padding: 5px 0;
+}
+
+.memoria-visualizacion {
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    background: #f5f8fc;
+    padding: 12px;
+    border: 1px solid #e4eaf1;
+    border-radius: 10px;
+}
+
+.memoria-grafica {
+    width: 100%;
+    max-width: 420px;
+    min-height: 430px;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #344054;
+    border-radius: 6px;
+    overflow: hidden;
+    background: white;
+}
+
+.bloque-memoria {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 25px;
+    padding: 5px;
+    text-align: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,.7);
+    overflow: hidden;
+    transition: height 0.3s;
+}
+
+.bloque-memoria small {
+    font-size: 10px;
+    font-weight: 500;
+    margin-top: 3px;
+}
+
+.bloque-so {
+    background: #68538b;
+}
+
+.bloque-libre {
+    background: #e8f5ec;
+    color: #217346;
+    border: 1px dashed #22a06b;
+}
+
+.bloque-fragmentacion {
+    background: #f5d89b;
+    color: #684a1d;
+    padding: 4px;
+    font-size: 10px;
+}
+
+.memoria-vacia {
+    color: #667085;
+    text-align: center;
+    margin: auto;
+    padding: 20px;
+}
+
+.memoria-detalle {
+    background: #f8fafc;
+    border: 1px solid #e4eaf1;
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 0;
+}
+
+.detalle-bloque {
+    padding: 10px;
+    margin: 8px 0;
+    border-left: 5px solid #3989d8;
+    background: white;
+    border-radius: 5px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   COLAS
+========================================= */
+
+.dos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.cuadro {
+    padding: 15px;
+    border: 1px solid #e4eaf1;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.proceso-chip {
+    background: #eaf2ff;
+    color: #2563a8;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================
+   RESULTADOS
+========================================= */
+
+#resultados-memoria table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#resultados-memoria th,
+#resultados-memoria td {
+    padding: 11px;
+    border-bottom: 1px solid #e4eaf1;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 850px) {
+    .memoria-layout {
+        grid-template-columns: 65px minmax(150px, 1fr);
+    }
+
+    .memoria-detalle {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 550px) {
+    .memoria-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .memoria-escala {
+        display: none;
+    }
+
+    .dos {
+        grid-template-columns: 1fr;
+    }
+
+    .controles {
+        align-items: stretch;
+    }
+
+    .controles button {
+        width: 100%;
+    }
+}

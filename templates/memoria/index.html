@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Memoria | SO-SIMULADOR</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/memoria.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SO-SIMULADOR</h1>
+        <p>Simulador de Sistemas Operativos</p>
+
+        <nav>
+            <a href="/">Planificación CPU</a>
+            <a href="/concurrencia">Concurrencia</a>
+            <a href="/memoria" class="activo">Gestión de Memoria</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- ================================= -->
+        <!-- CONFIGURACIÓN GENERAL -->
+        <!-- ================================= -->
+
+        <section class="panel">
+
+            <h2>Gestión de memoria</h2>
+
+            <p class="nota">
+                Configura la memoria RAM, selecciona una política
+                de asignación y observa cómo los procesos ocupan
+                y liberan espacios de memoria.
+            </p>
+
+            <div class="mem-config-grid">
+
+                <label>
+                    Memoria total (KB)
+                    <input type="number" id="memoria-total"
+                           min="2" value="1024">
+                </label>
+
+                <label>
+                    Memoria del sistema operativo (KB)
+                    <input type="number" id="memoria-so"
+                           min="1" value="128">
+                </label>
+
+                <label>
+                    Tipo de particionamiento
+                    <select id="modalidad">
+                        <option value="fija">Particiones fijas</option>
+                        <option value="dinamica">Particiones dinámicas</option>
+                    </select>
+                </label>
+
+                <label>
+                    Algoritmo de asignación
+                    <select id="algoritmo">
+                        <option value="FIRST_FIT">First Fit</option>
+                        <option value="BEST_FIT">Best Fit</option>
+                        <option value="WORST_FIT">Worst Fit</option>
+                    </select>
+                </label>
+
+                <label>
+                    Planificación de procesos
+                    <select id="planificacion">
+                        <option value="FCFS">FCFS</option>
+                    </select>
+                </label>
+
+            </div>
+
+            <!-- Particiones fijas -->
+
+            <div id="config-particiones">
+
+                <h3>Configuración de particiones</h3>
+
+                <p class="nota">
+                    Define el tamaño de cada partición.
+                    La suma debe coincidir con la memoria disponible.
+                </p>
+
+                <div class="controles">
+                    <label>
+                        Cantidad de particiones
+                        <input type="number" id="cantidad-particiones"
+                               min="1" max="50" value="3">
+                    </label>
+
+                    <button type="button" id="generar-particiones"
+                            class="secundario">
+                        Generar particiones
+                    </button>
+                </div>
+
+                <div id="lista-particiones"
+                     class="particiones-entrada"></div>
+
+            </div>
+
+            <p id="error-configuracion"
+               class="error" role="alert" hidden></p>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- PROCESOS -->
+        <!-- ================================= -->
+
+        <section class="panel">
+
+            <div class="cabecera">
+                <h2>Configuración de procesos</h2>
+                <span class="chip">Cola FCFS</span>
+            </div>
+
+            <p class="nota">
+                Ingresa los procesos que solicitarán memoria.
+                Puedes agregar, modificar o eliminar procesos.
+            </p>
+
+            <div class="controles">
+
+                <label>
+                    Cantidad de procesos
+                    <input type="number" id="cantidad-procesos"
+                           min="1" max="100" value="6">
+                </label>
+
+                <button type="button" id="generar-procesos"
+                        class="secundario">
+                    Generar filas
+                </button>
+
+                <button type="button" id="ejemplo-basico"
+                        class="secundario">
+                    Ejemplo básico
+                </button>
+
+                <button type="button" id="ejemplo-fragmentacion"
+                        class="secundario">
+                    Ejemplo fragmentación
+                </button>
+
+                <button type="button" id="ejemplo-taller"
+                        class="secundario">
+                    Ejemplo del taller
+                </button>
+
+            </div>
+
+            <div class="tabla-wrap">
+
+                <table id="tabla-procesos">
+
+                    <thead>
+                        <tr>
+                            <th>Proceso</th>
+                            <th>Llegada</th>
+                            <th>Tamaño (KB)</th>
+                            <th>Estancia</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="filas-procesos"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="controles">
+                <button type="button" id="agregar-proceso"
+                        class="secundario">
+                    + Agregar proceso
+                </button>
+
+                <button type="button" id="preparar-simulacion">
+                    Preparar simulación
+                </button>
+            </div>
+
+            <p id="error-procesos"
+               class="error" role="alert" hidden></p>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- SIMULACIÓN -->
+        <!-- ================================= -->
+
+        <section id="panel-simulacion" class="panel" hidden>
+
+            <div class="cabecera">
+
+                <h2>Simulación de memoria</h2>
+
+                <span id="estado-simulacion" class="chip">
+                    Preparada
+                </span>
+
+            </div>
+
+            <!-- Indicadores -->
+
+            <div class="metricas metricas-memoria">
+
+                <div>
+                    <small>Tiempo actual</small>
+                    <strong id="tiempo-actual">0</strong>
+                </div>
+
+                <div>
+                    <small>Memoria ocupada</small>
+                    <strong id="memoria-ocupada">0 KB</strong>
+                </div>
+
+                <div>
+                    <small>Memoria libre</small>
+                    <strong id="memoria-libre">0 KB</strong>
+                </div>
+
+                <div>
+                    <small>Procesos en memoria</small>
+                    <strong id="procesos-activos">0</strong>
+                </div>
+
+            </div>
+
+            <!-- Porcentajes -->
+
+            <h3>Distribución de memoria</h3>
+
+            <div class="memoria-barra">
+                <div id="barra-ocupada"></div>
+                <div id="barra-libre"></div>
+            </div>
+
+            <div class="memoria-leyenda">
+
+                <span>
+                    <i class="color-ocupada"></i>
+                    Ocupada
+                </span>
+
+                <span>
+                    <i class="color-libre"></i>
+                    Libre
+                </span>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- MEMORIA GRÁFICA -->
+            <!-- ================================= -->
+
+            <h3>Representación gráfica de la memoria RAM</h3>
+
+            <p class="nota">
+                Cada bloque representa un espacio real de memoria.
+                Los procesos se identifican mediante colores.
+            </p>
+
+            <div class="memoria-layout">
+
+                <div class="memoria-escala">
+                    <span>Direcciones</span>
+                    <div id="escala-memoria"></div>
+                </div>
+
+                <div class="memoria-visualizacion">
+
+                    <div id="memoria-grafica"
+                         class="memoria-grafica">
+
+                        <div class="memoria-vacia">
+                            Preparando memoria...
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="memoria-detalle">
+
+                    <h3>Detalle de bloques</h3>
+
+                    <div id="detalle-bloques"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- FRAGMENTACIÓN -->
+            <!-- ================================= -->
+
+            <h3>Indicadores de fragmentación</h3>
+
+            <div class="metricas metricas-memoria">
+
+                <div>
+                    <small>Fragmentación interna</small>
+                    <strong id="fragmentacion-interna">0 KB</strong>
+                    <span id="porcentaje-interna">0%</span>
+                </div>
+
+                <div>
+                    <small>Fragmentación externa</small>
+                    <strong id="fragmentacion-externa">0 KB</strong>
+                    <span id="porcentaje-externa">0%</span>
+                </div>
+
+                <div>
+                    <small>Porcentaje ocupado</small>
+                    <strong id="porcentaje-ocupado">0%</strong>
+                </div>
+
+                <div>
+                    <small>Porcentaje libre</small>
+                    <strong id="porcentaje-libre">0%</strong>
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- CONTROLES -->
+            <!-- ================================= -->
+
+            <h3>Controles de simulación</h3>
+
+            <div class="controles controles-reproduccion">
+
+                <button type="button" id="iniciar-memoria">
+                    ▶ Reproducir
+                </button>
+
+                <button type="button" id="pausar-memoria"
+                        class="secundario">
+                    ⏸ Pausar
+                </button>
+
+                <button type="button" id="siguiente-memoria"
+                        class="secundario">
+                    ⏭ Siguiente paso
+                </button>
+
+                <button type="button" id="reiniciar-memoria"
+                        class="secundario">
+                    ↺ Reiniciar
+                </button>
+
+                <label>
+                    Velocidad
+                    <select id="velocidad-memoria">
+                        <option value="1500">Lenta</option>
+                        <option value="800" selected>Normal</option>
+                        <option value="350">Rápida</option>
+                        <option value="100">Muy rápida</option>
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- COLAS DE PROCESOS -->
+            <!-- ================================= -->
+
+            <div class="dos">
+
+                <div class="cuadro">
+
+                    <h3>Procesos en memoria</h3>
+
+                    <div id="cola-memoria" class="chips"></div>
+
+                </div>
+
+                <div class="cuadro">
+
+                    <h3>Procesos esperando</h3>
+
+                    <div id="cola-espera" class="chips"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- REGISTRO DE EVENTOS -->
+            <!-- ================================= -->
+
+            <h3>Registro de eventos</h3>
+
+            <div class="tabla-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tiempo</th>
+                            <th>Proceso</th>
+                            <th>Evento</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-eventos"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- RESULTADOS -->
+            <!-- ================================= -->
+
+            <h3>Resultados finales</h3>
+
+            <div id="resultados-memoria" class="tabla-wrap"></div>
+
+        </section>
+
+    </main>
+
+
+    <script
+        src="{{ url_for('static', filename='js/memoria.js') }}"
+        defer>
+    </script>
+
+</body>
+</html>

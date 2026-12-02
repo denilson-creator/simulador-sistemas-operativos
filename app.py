@@ -7,6 +7,7 @@ from concurrencia.filosofos import simular_filosofos
 from concurrencia.lectores_escritores import simular_lectores_escritores
 from concurrencia.barbero_dormilon import simular_barbero
 from concurrencia.fumadores import simular_fumadores
+from memoria.engine import simular_memoria
 
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
@@ -277,6 +278,36 @@ def pagina_fumadores():
         "concurrencia/fumadores.html"
     )
 
+# ==============================================
+# GESTIÓN DE MEMORIA
+# ==============================================
+
+@app.get('/memoria')
+def pagina_memoria():
+    return render_template('memoria/index.html')
+
+
+@app.post('/api/memoria')
+def ejecutar_memoria():
+    try:
+        datos = request.get_json(silent=True)
+
+        if not isinstance(datos, dict):
+            raise ValueError('Debes enviar datos JSON válidos.')
+
+        resultado = simular_memoria(
+            procesos=datos.get('procesos'),
+            modalidad=datos.get('modalidad', 'fija'),
+            memoria_total=datos.get('memoria_total', 40),
+            memoria_so=datos.get('memoria_so', 10),
+            particiones=datos.get('particiones'),
+            algoritmo=datos.get('algoritmo', 'FIRST_FIT')
+        )
+
+        return jsonify(resultado)
+
+    except (ValueError, TypeError) as error:
+        return jsonify({'error': str(error)}), 400
 
 if __name__ == '__main__':
     app.run(debug=True)
