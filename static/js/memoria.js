@@ -182,6 +182,20 @@ document.addEventListener("DOMContentLoaded", () => {
             modalidad.value !== "fija";
     }
 
+    function actualizarDescripcionAlgoritmo() {
+        const descripciones = {
+            FIRST_FIT: "Asigna el primer espacio libre que tenga capacidad suficiente.",
+            BEST_FIT: "Asigna el espacio libre más pequeño que pueda contener el proceso.",
+            WORST_FIT: "Asigna el espacio libre de mayor tamaño disponible.",
+            NEXT_FIT: "Continúa la búsqueda desde la posición posterior a la última asignación; al llegar al final, vuelve al inicio."
+        };
+
+        const descripcion = $("descripcion-algoritmo");
+        if (descripcion) {
+            descripcion.textContent = descripciones[algoritmo.value] || "";
+        }
+    }
+
     // =================================================
     // 4. GENERAR FILAS DE PROCESOS
     // =================================================
@@ -316,6 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
         algoritmo.value = configuracion.algoritmo || "FIRST_FIT";
 
         actualizarModalidad();
+        actualizarDescripcionAlgoritmo();
 
         if (configuracion.modalidad === "fija") {
 
@@ -1041,6 +1056,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     modalidad.addEventListener("change", actualizarModalidad);
+    algoritmo.addEventListener("change", actualizarDescripcionAlgoritmo);
+    actualizarDescripcionAlgoritmo();
 
     cantidadParticiones.addEventListener("change", () => {
         generarParticiones();

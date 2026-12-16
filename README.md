@@ -79,7 +79,11 @@ La importación admite separadores por comas, punto y coma o tabulaciones. Se in
 El motor se encuentra en `memoria/engine.py` e implementa:
 
 - Particionamiento fijo y dinámico.
-- Asignación mediante First Fit, Best Fit y Worst Fit.
+- Asignación mediante First Fit, Best Fit, Worst Fit y Next Fit.
+  - **First Fit:** selecciona el primer espacio libre suficiente.
+  - **Best Fit:** selecciona el espacio libre más pequeño que pueda contener el proceso.
+  - **Worst Fit:** selecciona el espacio libre de mayor tamaño.
+  - **Next Fit:** continúa la búsqueda desde la posición posterior a la última asignación y vuelve al inicio al llegar al final de la memoria.
 - Atención de solicitudes de memoria en orden FCFS.
 - Cálculo de fragmentación interna y externa.
 - Liberación automática de los espacios cuando termina la permanencia de cada proceso.
@@ -106,7 +110,15 @@ El campo **Tiempo de permanencia en memoria** (`permanencia`) indica cuántas un
 
 Todas estas páginas incluyen controles para preparar la simulación, avanzar por eventos, reproducir, pausar y reiniciar, además de indicadores visuales y registro de operaciones.
 
-## 4. Estructura del proyecto
+## 4. Acceso a la aplicación publicada
+
+La versión desplegada para demostración académica está disponible en Render:
+
+**https://simulador-sistemas-operativos.onrender.com**
+
+La instancia gratuita puede tardar unos segundos en responder cuando vuelve a activarse después de un periodo sin uso.
+
+## 5. Estructura del proyecto
 
 ```text
 simulador-so/
@@ -157,14 +169,16 @@ simulador-so/
 │       ├── barbero_dormilon.js
 │       └── fumadores.js
 │
-└── ejemplos/
-    ├── procesos.txt
-    └── procesos_50_ejemplo.txt
+├── ejemplos/
+│   ├── procesos.txt
+│   └── procesos_50_ejemplo.txt
+└── tests/
+    └── test_memoria.py              # Pruebas de políticas de asignación
 ```
 
 Esta estructura corresponde a la **versión organizada**, después de retirar los respaldos de código antiguo y los archivos temporales. Si aún aparecen `original/`, `static/css/original.css` o `__pycache__/` en tu computadora, no forman parte de los archivos necesarios para ejecutar el simulador actual. Las carpetas `__pycache__/` pueden regenerarse automáticamente al ejecutar Python.
 
-## 5. Direcciones de las páginas y API
+## 6. Direcciones de las páginas y API
 
 | Página web | Ruta |
 | --- | --- |
@@ -191,9 +205,15 @@ Las API reciben solicitudes **POST** con JSON y devuelven resultados y eventos e
 
 Flask recibe los datos, llama al algoritmo Python correspondiente y devuelve los resultados. JavaScript los representa en la página; no vuelve a calcular la política de planificación ni las reglas de sincronización.
 
-## 6. Cómo comprobar los módulos
+## 7. Cómo comprobar los módulos
 
-Desde la carpeta raíz del proyecto, puedes ejecutar cada algoritmo de concurrencia por separado:
+Para ejecutar las pruebas automatizadas de las políticas de gestión de memoria (incluidas pruebas específicas de Next Fit en particiones fijas y dinámicas), utiliza desde la carpeta raíz:
+
+```powershell
+py -m unittest discover -s tests -v
+```
+
+Desde la carpeta raíz del proyecto, también puedes ejecutar cada algoritmo de concurrencia por separado:
 
 ```powershell
 py -m concurrencia.productor_consumidor
@@ -205,7 +225,7 @@ py -m concurrencia.fumadores
 
 Después, ejecuta `py app.py` y comprueba cada página desde el menú **Concurrencia**. Verifica los estados visuales, el registro de eventos y los botones de reproducción.
 
-## 7. ¿Cómo funciona la simulación?
+## 8. ¿Cómo funciona la simulación?
 
 Este es un **simulador didáctico basado en eventos y tiempo lógico**. Los algoritmos de Python generan una secuencia de estados o acontecimientos, y JavaScript los reproduce de forma visual.
 
@@ -217,7 +237,7 @@ Este es un **simulador didáctico basado en eventos y tiempo lógico**. Los algo
 
 Esta separación permite comprender el comportamiento de los algoritmos de manera controlada y reproducible.
 
-## 8. ¿Qué archivo modificar según la necesidad?
+## 9. ¿Qué archivo modificar según la necesidad?
 
 | Necesidad | Archivo o carpeta |
 | --- | --- |
@@ -233,7 +253,7 @@ Esta separación permite comprender el comportamiento de los algoritmos de maner
 
 **Criterio de mantenimiento:** cuando una función o estilo existente necesite mejorarse, se debe reemplazar la sección correspondiente en lugar de añadir copias o reglas duplicadas. Los algoritmos, las vistas y los controles deben permanecer separados por responsabilidad.
 
-## 9. Solución de problemas frecuentes
+## 10. Solución de problemas frecuentes
 
 - **No abre la página:** verifica que `py app.py` siga ejecutándose y entra a `http://127.0.0.1:5000/`.
 - **`ModuleNotFoundError: No module named 'flask'`:** ejecuta `py -m pip install -r requirements.txt`.

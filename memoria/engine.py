@@ -4,7 +4,7 @@ Motor de simulación de gestión de memoria.
 
 Incluye:
 - Particiones fijas y dinámicas.
-- First Fit, Best Fit y Worst Fit.
+- First Fit, Best Fit, Worst Fit y Next Fit.
 - Planificación FCFS.
 - Fragmentación interna y externa.
 - Estados de memoria por unidad de tiempo.
@@ -14,7 +14,7 @@ Incluye:
 MAX_PROCESOS = 100
 MAX_TIEMPO = 100000
 
-ALGORITMOS = ("FIRST_FIT", "BEST_FIT", "WORST_FIT")
+ALGORITMOS = ("FIRST_FIT", "BEST_FIT", "WORST_FIT", "NEXT_FIT")
 
 
 def simular_memoria(
@@ -175,6 +175,12 @@ def simular_memoria(
     # Procesos que ya terminaron.
     terminados = set()
 
+    # Punteros de búsqueda para Next Fit. En particiones fijas se guarda
+    # el índice de la siguiente partición; en dinámicas, la siguiente
+    # dirección de memoria desde la que comenzará la búsqueda.
+    siguiente_particion = 0
+    siguiente_direccion = memoria_so
+
     # Historial de simulación.
     snapshots = []
     eventos = []
@@ -314,6 +320,50 @@ def simular_memoria(
                 candidatos,
                 key=lambda b: (b["tamano"], -b["inicio"])
             )
+
+        elif algoritmo == "NEXT_FIT":
+
+            # Next Fit continúa la búsqueda desde la posición posterior
+            # a la última asignación y, si no encuentra espacio, vuelve
+            # circularmente al inicio de la memoria disponible.
+            if modalidad == "fija":
+                cantidad_particiones = len(bloques_fijos)
+                return min(
+                    candidatos,
+                    key=lambda b: (
+                        b["particion"] - siguiente_particion
+                    ) % cantidad_particiones
+                )
+
+            posteriores = []
+            anteriores = []
+
+            for bloque in candidatos:
+                inicio = bloque["inicio"]
+                fin = inicio + bloque["tamano"]
+
+                if inicio >= siguiente_direccion:
+                    posteriores.append(bloque)
+                elif inicio < siguiente_direccion < fin:
+                    # Si el puntero quedó dentro de un hueco que se amplió
+                    # tras liberar un proceso, primero se aprovecha el tramo
+                    # que queda desde el puntero hasta el final de ese hueco.
+                    tramo_posterior = fin - siguiente_direccion
+                    if tramo_posterior >= tamano:
+                        return {
+                            **bloque,
+                            "inicio": siguiente_direccion,
+                            "tamano": tramo_posterior,
+                        }
+                    # Si ese tramo no alcanza, el hueco completo se revisará
+                    # después de completar el recorrido y volver al inicio.
+                    anteriores.append(bloque)
+                else:
+                    anteriores.append(bloque)
+
+            ordenados = sorted(posteriores, key=lambda b: b["inicio"])
+            ordenados.extend(sorted(anteriores, key=lambda b: b["inicio"]))
+            return ordenados[0] if ordenados else None
 
     # ==========================================
     # 6. REGISTRO DE EVENTOS
@@ -513,10 +563,20 @@ def simular_memoria(
                 reservado = bloque["tamano"]
                 particion = bloque["indice"]
 
+                if algoritmo == "NEXT_FIT":
+                    siguiente_particion = (
+                        particion + 1
+                    ) % len(bloques_fijos)
+
             else:
 
                 inicio = hueco["inicio"]
                 reservado = proceso["tamano"]
+
+                if algoritmo == "NEXT_FIT":
+                    siguiente_direccion = inicio + reservado
+                    if siguiente_direccion >= memoria_total:
+                        siguiente_direccion = memoria_so
 
             # Registrar la asignación.
             asignados[proceso["pid"]] = {
@@ -553,6 +613,18 @@ def simular_memoria(
             )
             if particion is not None:
                 detalle_asignacion += f" Partición: {particion + 1}."
+
+            if algoritmo == "NEXT_FIT":
+                if modalidad == "fija":
+                    detalle_asignacion += (
+                        " Next Fit continuará buscando desde la "
+                        f"partición {siguiente_particion + 1}."
+                    )
+                else:
+                    detalle_asignacion += (
+                        " Next Fit continuará buscando desde la "
+                        f"dirección {siguiente_direccion} KB."
+                    )
 
             registrar_evento(
                 "asignacion",
