@@ -22,7 +22,7 @@
         <p>Simulador de Sistemas Operativos</p>
 
         <nav>
-            <a href="/">Planificación CPU</a>
+            <a href="/">Procesos y planificación CPU</a>
             <a href="/concurrencia">Concurrencia</a>
             <a href="/memoria" class="activo">Gestión de Memoria</a>
         </nav>
@@ -75,12 +75,10 @@
                     </select>
                 </label>
 
-                <label>
-                    Planificación de procesos
-                    <select id="planificacion">
-                        <option value="FCFS">FCFS</option>
-                    </select>
-                </label>
+                <div class="config-info">
+                    <strong>Atención de procesos: FCFS</strong>
+                    <span>Los procesos esperan en orden de llegada para obtener espacio en memoria.</span>
+                </div>
 
             </div>
 
@@ -88,28 +86,36 @@
 
             <div id="config-particiones">
 
-                <h3>Configuración de particiones</h3>
+                <h3>Distribución de particiones fijas</h3>
 
                 <p class="nota">
-                    Define el tamaño de cada partición.
-                    La suma debe coincidir con la memoria disponible.
+                    Indica cuántas particiones tendrá la memoria disponible. Puedes distribuirlas
+                    automáticamente en partes iguales o ajustar manualmente el tamaño de cada una.
+                    El sistema distribuirá cualquier sobrante en la última partición.
                 </p>
 
-                <div class="controles">
+                <div class="config-particiones-controles">
                     <label>
-                        Cantidad de particiones
+                        Número de particiones
                         <input type="number" id="cantidad-particiones"
                                min="1" max="50" value="3">
                     </label>
 
-                    <button type="button" id="generar-particiones"
-                            class="secundario">
-                        Generar particiones
+                    <button type="button" id="generar-particiones">
+                        Distribuir particiones
                     </button>
                 </div>
 
-                <div id="lista-particiones"
-                     class="particiones-entrada"></div>
+                <div class="resumen-particiones" id="resumen-particiones" aria-live="polite">
+                    <div><small>Memoria disponible</small><strong id="particiones-disponible">896 KB</strong></div>
+                    <div><small>Total distribuido</small><strong id="particiones-distribuido">896 KB</strong></div>
+                    <div><small>Por distribuir</small><strong id="particiones-restante">0 KB</strong></div>
+                </div>
+
+                <div id="lista-particiones" class="particiones-entrada"></div>
+                <p id="estado-particiones" class="estado-particiones" role="status">
+                    La distribución de particiones está completa.
+                </p>
 
             </div>
 
@@ -131,7 +137,8 @@
             </div>
 
             <p class="nota">
-                Ingresa los procesos que solicitarán memoria.
+                Ingresa los procesos que solicitarán memoria. El tiempo de permanencia indica
+                cuántas unidades de tiempo permanecerá cada proceso cargado en RAM antes de liberar su espacio.
                 Puedes agregar, modificar o eliminar procesos.
             </p>
 
@@ -174,7 +181,7 @@
                             <th>Proceso</th>
                             <th>Llegada</th>
                             <th>Tamaño (KB)</th>
-                            <th>Estancia</th>
+                            <th>Permanencia en memoria (unidades)</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -242,6 +249,12 @@
                     <strong id="procesos-activos">0</strong>
                 </div>
 
+                <div>
+                    <small>Utilización máxima de memoria</small>
+                    <strong id="utilizacion-maxima">0%</strong>
+                    <span id="memoria-ocupada-maxima">0 KB en el punto máximo · sobre memoria disponible para procesos</span>
+                </div>
+
             </div>
 
             <!-- Porcentajes -->
@@ -257,12 +270,22 @@
 
                 <span>
                     <i class="color-ocupada"></i>
-                    Ocupada
+                    Memoria ocupada
                 </span>
 
                 <span>
                     <i class="color-libre"></i>
-                    Libre
+                    Memoria libre
+                </span>
+
+                <span>
+                    <i class="color-solicitada"></i>
+                    Espacio solicitado por el proceso
+                </span>
+
+                <span>
+                    <i class="color-fragmentacion"></i>
+                    Espacio reservado no utilizado (fragmentación interna)
                 </span>
 
             </div>
@@ -282,7 +305,7 @@
             <div class="memoria-layout">
 
                 <div class="memoria-escala">
-                    <span>Direcciones</span>
+                    <span>Límites (KB)</span>
                     <div id="escala-memoria"></div>
                 </div>
 
@@ -318,13 +341,13 @@
 
             <div class="metricas metricas-memoria">
 
-                <div>
+                <div class="indicador-fragmentacion">
                     <small>Fragmentación interna</small>
                     <strong id="fragmentacion-interna">0 KB</strong>
                     <span id="porcentaje-interna">0%</span>
                 </div>
 
-                <div>
+                <div class="indicador-fragmentacion">
                     <small>Fragmentación externa</small>
                     <strong id="fragmentacion-externa">0 KB</strong>
                     <span id="porcentaje-externa">0%</span>
@@ -405,6 +428,24 @@
 
                 </div>
 
+            </div>
+
+            <!-- ESTADO ACTUAL DE TODOS LOS PROCESOS -->
+            <h3>Estado de los procesos</h3>
+            <p class="nota">
+                El estado se actualiza conforme avanza la simulación: pendiente de llegada,
+                esperando asignación, en memoria o liberado.
+            </p>
+            <div class="tabla-wrap">
+                <table class="tabla-estados-memoria">
+                    <thead>
+                        <tr>
+                            <th>Proceso</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="estados-procesos"></tbody>
+                </table>
             </div>
 
 

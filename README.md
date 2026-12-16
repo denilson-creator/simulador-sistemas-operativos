@@ -2,7 +2,7 @@
 
 **Simulador educativo de Sistemas Operativos desarrollado con Python, Flask, HTML, CSS y JavaScript.**
 
-El proyecto permite estudiar la **planificación de CPU** y cinco **problemas clásicos de concurrencia** mediante representaciones visuales que pueden reproducirse, pausarse, reiniciarse y analizarse paso a paso.
+El proyecto permite estudiar la **gestión de procesos y planificación de CPU**, la **gestión de memoria** y cinco **problemas clásicos de concurrencia** mediante representaciones visuales que pueden reproducirse, pausarse, reiniciarse y analizarse paso a paso.
 
 ## 1. Requisitos
 
@@ -13,7 +13,7 @@ El proyecto permite estudiar la **planificación de CPU** y cinco **problemas cl
 
 ## 2. Instalación y ejecución en Windows
 
-1. Abre la carpeta `simulador-so` en Visual Studio Code.
+1. Abre la carpeta `simulador-sistemas-operativos` en Visual Studio Code.
 2. Abre una terminal de PowerShell en la **carpeta raíz del proyecto**, donde está `app.py`.
 3. Instala la dependencia:
 
@@ -37,7 +37,7 @@ El proyecto permite estudiar la **planificación de CPU** y cinco **problemas cl
 
 ## 3. Módulos implementados
 
-### A. Planificación de CPU
+### A. Gestión de procesos y planificación de CPU
 
 **Página:** `http://127.0.0.1:5000/`
 
@@ -72,7 +72,27 @@ P3,5,4
 
 La importación admite separadores por comas, punto y coma o tabulaciones. Se incluyen ejemplos en `ejemplos/procesos.txt` y `ejemplos/procesos_50_ejemplo.txt`.
 
-### B. Problemas clásicos de concurrencia
+### B. Gestión de memoria
+
+**Página:** `http://127.0.0.1:5000/memoria`
+
+El motor se encuentra en `memoria/engine.py` e implementa:
+
+- Particionamiento fijo y dinámico.
+- Asignación mediante First Fit, Best Fit y Worst Fit.
+- Atención de solicitudes de memoria en orden FCFS.
+- Cálculo de fragmentación interna y externa.
+- Liberación automática de los espacios cuando termina la permanencia de cada proceso.
+- Historial de estados de memoria para reproducir la simulación paso a paso.
+- Visualización del espacio solicitado y del espacio reservado, incluyendo el número de partición y las direcciones de memoria.
+- Tabla de estados de los procesos: pendiente de llegada, esperando asignación, en memoria y liberado.
+- Indicador de utilización máxima de la memoria disponible.
+
+En la configuración de particiones fijas, el sistema puede distribuir la memoria disponible en partes iguales y asignar el sobrante a la última partición. También permite ajustar manualmente los tamaños, siempre que la suma coincida con la memoria disponible.
+
+El campo **Tiempo de permanencia en memoria** (`permanencia`) indica cuántas unidades de tiempo permanece un proceso cargado en RAM antes de liberar su espacio. No representa la ráfaga de CPU del módulo de planificación. El motor también acepta la antigua clave `duracion` para mantener compatibilidad con solicitudes anteriores.
+
+### C. Problemas clásicos de concurrencia
 
 **Menú:** `http://127.0.0.1:5000/concurrencia`
 
@@ -96,7 +116,11 @@ simulador-so/
 │
 ├── planificacion/
 │   ├── __init__.py
-│   └── engine.py                  # FCFS, SJF, SRTF y Round Robin
+│   └── engine.py                  # Gestión de procesos y planificación CPU
+│
+├── memoria/
+│   ├── __init__.py
+│   └── engine.py                  # Particiones y asignación de memoria
 │
 ├── concurrencia/
 │   ├── __init__.py
@@ -109,6 +133,8 @@ simulador-so/
 ├── templates/
 │   ├── planificacion/
 │   │   └── index.html
+│   ├── memoria/
+│   │   └── index.html
 │   └── concurrencia/
 │       ├── index.html
 │       ├── productor_consumidor.html
@@ -120,9 +146,11 @@ simulador-so/
 ├── static/
 │   ├── css/
 │   │   ├── styles.css
+│   │   ├── memoria.css
 │   │   └── concurrencia.css
 │   └── js/
 │       ├── interfaz.js
+│       ├── memoria.js
 │       ├── concurrencia.js
 │       ├── filosofos.js
 │       ├── lectores_escritores.js
@@ -140,7 +168,8 @@ Esta estructura corresponde a la **versión organizada**, después de retirar lo
 
 | Página web | Ruta |
 | --- | --- |
-| Planificación de CPU | `/` |
+| Gestión de procesos y planificación CPU | `/` |
+| Gestión de memoria | `/memoria` |
 | Menú de concurrencia | `/concurrencia` |
 | Productor–Consumidor | `/concurrencia/productor-consumidor` |
 | Filósofos comensales | `/concurrencia/filosofos` |
@@ -152,6 +181,7 @@ Las API reciben solicitudes **POST** con JSON y devuelven resultados y eventos e
 
 ```text
 /api/planificar
+/api/memoria
 /api/productor-consumidor
 /api/filosofos
 /api/lectores-escritores
@@ -191,7 +221,9 @@ Esta separación permite comprender el comportamiento de los algoritmos de maner
 
 | Necesidad | Archivo o carpeta |
 | --- | --- |
-| Cambiar los algoritmos de CPU | `planificacion/engine.py` |
+| Cambiar la gestión de procesos y los algoritmos de CPU | `planificacion/engine.py` |
+| Cambiar la asignación y liberación de memoria | `memoria/engine.py` |
+| Modificar la interfaz de gestión de memoria | `templates/memoria/`, `static/css/memoria.css` y `static/js/memoria.js` |
 | Cambiar un algoritmo de concurrencia | Archivo correspondiente en `concurrencia/` |
 | Modificar rutas, recepción de parámetros o API | `app.py` |
 | Modificar títulos, campos o estructura de una pantalla | `templates/` |
@@ -207,8 +239,8 @@ Esta separación permite comprender el comportamiento de los algoritmos de maner
 - **`ModuleNotFoundError: No module named 'flask'`:** ejecuta `py -m pip install -r requirements.txt`.
 - **El botón no ejecuta la simulación:** revisa que Flask esté activo y que no haya errores en la consola del navegador (F12) o en la terminal.
 - **Los cambios de CSS o JavaScript no aparecen:** guarda el archivo y actualiza con `Ctrl + F5`.
-- **No encuentra un módulo Python:** abre la terminal en la carpeta `simulador-so`, no dentro de `concurrencia/`.
+- **No encuentra un módulo Python:** abre la terminal en la carpeta `simulador-sistemas-operativos`, no dentro de `concurrencia/`.
 
 ---
 
-**Estado del proyecto:** módulo de planificación de CPU y cinco simuladores clásicos de concurrencia implementados. Proyecto orientado al aprendizaje y la demostración académica de conceptos de Sistemas Operativos.
+**Estado del proyecto:** gestión de procesos y planificación de CPU, gestión de memoria y cinco simuladores clásicos de concurrencia implementados. Proyecto orientado al aprendizaje y la demostración académica de conceptos de Sistemas Operativos.

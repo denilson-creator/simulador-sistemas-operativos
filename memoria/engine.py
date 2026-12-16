@@ -31,7 +31,8 @@ def simular_memoria(
     Cada proceso contiene:
         pid       : Identificador.
         llegada   : Tiempo de llegada.
-        duracion  : Tiempo de permanencia en memoria.
+        permanencia: Tiempo que el proceso permanece en memoria.
+        duracion   : Clave antigua aceptada por compatibilidad.
         tamano    : Memoria solicitada en KB.
     """
 
@@ -96,7 +97,7 @@ def simular_memoria(
 
         pid = str(proceso.get("pid", "")).strip()
         llegada = proceso.get("llegada")
-        duracion = proceso.get("duracion")
+        permanencia = proceso.get("permanencia", proceso.get("duracion"))
         tamano = proceso.get("tamano")
 
         if not pid or len(pid) > 25:
@@ -107,7 +108,7 @@ def simular_memoria(
 
         if any(
             isinstance(v, bool) or not isinstance(v, int)
-            for v in (llegada, duracion, tamano)
+            for v in (llegada, permanencia, tamano)
         ):
             raise ValueError(
                 f"Los datos del proceso {pid} deben ser enteros."
@@ -116,8 +117,8 @@ def simular_memoria(
         if not 0 <= llegada <= MAX_TIEMPO:
             raise ValueError(f"Llegada incorrecta en {pid}.")
 
-        if not 1 <= duracion <= 1000:
-            raise ValueError(f"Duración incorrecta en {pid}.")
+        if not 1 <= permanencia <= 1000:
+            raise ValueError(f"Tiempo de permanencia incorrecto en {pid}.")
 
         if not 1 <= tamano <= memoria_disponible:
             raise ValueError(f"Tamaño de memoria incorrecto en {pid}.")
@@ -132,7 +133,7 @@ def simular_memoria(
         datos.append({
             "pid": pid,
             "llegada": llegada,
-            "duracion": duracion,
+            "permanencia": permanencia,
             "tamano": tamano,
             "orden": i,
             "inicio": None,
@@ -220,7 +221,10 @@ def simular_memoria(
                         proceso["solicitado"] if proceso else 0
                     ),
                     "fragmentacion_interna": fragmentacion,
-                    "particion": bloque["indice"]
+                    # Índice interno (base cero) para la lógica del motor.
+                    "particion": bloque["indice"],
+                    # Número visible para el usuario (base uno).
+                    "numero_particion": bloque["indice"] + 1
                 })
 
         else:
@@ -405,6 +409,22 @@ def simular_memoria(
 
             "procesos_en_memoria": [
                 p["pid"] for p in asignados.values()
+            ],
+
+            # Estado de todos los procesos en este instante.
+            "estados_procesos": [
+                {
+                    "pid": proceso["pid"],
+                    "estado": (
+                        "En memoria" if proceso["pid"] in asignados
+                        else "Esperando asignación" if any(
+                            en_cola["pid"] == proceso["pid"] for en_cola in cola
+                        )
+                        else "Liberado" if proceso["pid"] in terminados
+                        else "Pendiente de llegada"
+                    )
+                }
+                for proceso in datos
             ]
 
         })
@@ -509,14 +529,14 @@ def simular_memoria(
 
                 "solicitado": proceso["tamano"],
 
-                "fin": tiempo + proceso["duracion"],
+                "fin": tiempo + proceso["permanencia"],
 
                 "particion": particion
 
             }
 
             proceso["inicio"] = tiempo
-            proceso["fin"] = tiempo + proceso["duracion"]
+            proceso["fin"] = tiempo + proceso["permanencia"]
 
             proceso["espera"] = (
                 proceso["inicio"] - proceso["llegada"]
@@ -526,12 +546,18 @@ def simular_memoria(
                 proceso["fin"] - proceso["llegada"]
             )
 
+            detalle_asignacion = (
+                f"El proceso {proceso['pid']} ingresó a memoria. "
+                f"Tamaño solicitado: {proceso['tamano']} KB; "
+                f"espacio reservado: {reservado} KB."
+            )
+            if particion is not None:
+                detalle_asignacion += f" Partición: {particion + 1}."
+
             registrar_evento(
                 "asignacion",
                 proceso["pid"],
-                f"El proceso {proceso['pid']} ingresó "
-                f"a memoria. Tamaño solicitado: "
-                f"{proceso['tamano']} KB."
+                detalle_asignacion
             )
 
         # --------------------------------------
@@ -568,7 +594,7 @@ def simular_memoria(
 
             "tamano": proceso["tamano"],
 
-            "duracion": proceso["duracion"],
+            "permanencia": proceso["permanencia"],
 
             "inicio": proceso["inicio"],
 
@@ -600,6 +626,20 @@ def simular_memoria(
     # 11. RESULTADO FINAL
     # ==========================================
 
+    utilizacion_maxima = max(
+        (snapshot["porcentaje_ocupado"] for snapshot in snapshots),
+        default=0
+    )
+
+    memoria_ocupada_maxima = max(
+        (snapshot["ocupado"] for snapshot in snapshots),
+        default=0
+    )
+
+    # El último snapshot corresponde al instante real de finalización.
+    # No se devuelve el valor del reloj después del incremento del bucle.
+    tiempo_total = snapshots[-1]["tiempo"] if snapshots else 0
+
     return {
 
         "modalidad": modalidad,
@@ -616,7 +656,11 @@ def simular_memoria(
 
         "particiones": particiones,
 
-        "tiempo_total": tiempo,
+        "tiempo_total": tiempo_total,
+
+        "utilizacion_maxima": utilizacion_maxima,
+
+        "memoria_ocupada_maxima": memoria_ocupada_maxima,
 
         "procesos": resultados_procesos,
 

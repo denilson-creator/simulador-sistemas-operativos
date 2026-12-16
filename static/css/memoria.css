@@ -418,3 +418,427 @@
         width: 100%;
     }
 }
+
+
+/* =========================================
+   CONFIGURACIÓN CLARA DE PARTICIONES
+========================================= */
+.config-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px 15px;
+    border: 1px solid #c7dcf7;
+    border-radius: 9px;
+    background: #f2f7ff;
+    color: #24558b;
+    min-width: 220px;
+}
+
+.config-info span {
+    color: #52677f;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.config-particiones-controles {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.config-particiones-controles label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 190px;
+    color: #344054;
+    font-weight: 600;
+}
+
+.config-particiones-controles input {
+    padding: 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.resumen-particiones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.resumen-particiones > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    border: 1px solid #e4eaf1;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.resumen-particiones small {
+    color: #667085;
+    font-size: 12px;
+}
+
+.resumen-particiones strong {
+    color: #344054;
+    font-size: 18px;
+}
+
+.resumen-particiones.distribucion-valida > div {
+    border-color: #a6d9bd;
+    background: #f0faf4;
+}
+
+.resumen-particiones.distribucion-invalida > div:last-child {
+    border-color: #f3c1bd;
+    background: #fff6f5;
+}
+
+.estado-particiones {
+    margin: 8px 0 14px;
+    color: #667085;
+    font-size: 13px;
+}
+
+.estado-particiones.correcto {
+    color: #187044;
+}
+
+.estado-particiones.incorrecto {
+    color: #b42318;
+}
+
+.particion-campo input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#tabla-procesos {
+    min-width: 680px;
+}
+
+#tabla-procesos th:nth-child(4) {
+    min-width: 210px;
+}
+
+#tabla-procesos td:nth-child(4) input {
+    width: 145px !important;
+    max-width: 100%;
+}
+
+/* =========================================
+   MEMORIA SOLICITADA Y RESERVADA
+========================================= */
+.color-solicitada {
+    background: #3989d8;
+}
+
+.color-fragmentacion {
+    background: #f5d89b;
+    border: 1px solid #d6ad58;
+}
+
+.bloque-proceso {
+    padding: 0;
+    gap: 0;
+    color: #172b4d;
+    background: #ffffff;
+    border: 1px solid #344054;
+}
+
+.bloque-titulo {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 4px;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    flex: 0 0 auto;
+}
+
+.bloque-segmentos {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.segmento-solicitado,
+.segmento-no-utilizado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 1px 3px;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.segmento-solicitado {
+    background: #d9eaff;
+    color: #174a7e;
+}
+
+.segmento-no-utilizado {
+    background: #f5d89b;
+    color: #684a1d;
+    border-top: 1px dashed #a97824;
+}
+
+.bloque-direcciones {
+    display: block;
+    padding: 2px 3px;
+    color: #344054;
+    background: #ffffff;
+    font-size: 9px !important;
+    line-height: 1.1;
+    text-align: center;
+    flex: 0 0 auto;
+}
+
+.memoria-leyenda {
+    row-gap: 10px;
+}
+
+.memoria-leyenda i {
+    flex: 0 0 12px;
+}
+
+/* =========================================
+   TABLA DE ESTADOS DE PROCESOS
+========================================= */
+.tabla-estados-memoria {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla-estados-memoria th,
+.tabla-estados-memoria td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e4eaf1;
+    text-align: left;
+    font-size: 13px;
+}
+
+.estado-proceso {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.estado-en-memoria {
+    background: #e5f4ff;
+    color: #175a91;
+}
+
+.estado-esperando-asignación {
+    background: #fff4df;
+    color: #875b12;
+}
+
+.estado-liberado {
+    background: #e8f7ed;
+    color: #187044;
+}
+
+.estado-pendiente-de-llegada {
+    background: #f0eef7;
+    color: #66528b;
+}
+
+@media (max-width: 650px) {
+    .resumen-particiones {
+        grid-template-columns: 1fr;
+    }
+
+    .config-particiones-controles {
+        align-items: stretch;
+    }
+
+    .config-particiones-controles label,
+    .config-particiones-controles button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   AJUSTES FINALES DEL DIAGRAMA DE MEMORIA
+   Etiquetas dentro de las franjas de colores
+========================================= */
+.memoria-grafica {
+    height: 560px;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+}
+
+.memoria-grafica .bloque-memoria {
+    min-height: 0;
+    padding: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.memoria-grafica .bloque-proceso {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+}
+
+.memoria-grafica .bloque-titulo {
+    flex: 0 0 22px;
+    height: 22px;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 2px 4px;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.memoria-grafica .bloque-segmentos {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.memoria-grafica .segmento-solicitado,
+.memoria-grafica .segmento-no-utilizado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 1px 3px;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.1;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.memoria-grafica .segmento-solicitado {
+    background: #d9eaff;
+    color: #174a7e;
+}
+
+.memoria-grafica .segmento-no-utilizado {
+    background: #f5d89b;
+    color: #684a1d;
+    border-top: 1px dashed #a97824;
+}
+
+.memoria-grafica .bloque-compacto .bloque-titulo {
+    flex-basis: 18px;
+    height: 18px;
+    padding: 1px 2px;
+    font-size: 9px;
+    line-height: 16px;
+}
+
+.memoria-grafica .bloque-muy-compacto .bloque-titulo {
+    display: none;
+}
+
+.memoria-grafica .bloque-etiqueta {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.memoria-grafica .bloque-subtitulo {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.memoria-grafica .bloque-compacto .bloque-subtitulo,
+.memoria-grafica .bloque-muy-compacto .bloque-etiqueta {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .memoria-grafica {
+        height: 520px;
+        min-height: 520px;
+    }
+}
+
+/* =========================================
+   PORCENTAJES DE FRAGMENTACIÓN DESTACADOS
+   Mantener ocupación/libre con su estilo actual
+========================================= */
+.metricas-memoria > .indicador-fragmentacion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 10px;
+}
+
+.metricas-memoria > .indicador-fragmentacion small {
+    grid-column: 1 / -1;
+}
+
+.metricas-memoria > .indicador-fragmentacion strong {
+    grid-column: 1;
+    align-self: center;
+}
+
+.metricas-memoria > .indicador-fragmentacion span {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid #c8ddf5;
+    border-radius: 30px;
+    background: #eaf2ff;
+    color: #285d91;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.metricas-memoria > .indicador-fragmentacion span::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 2px;
+    background: #285d91;
+}
